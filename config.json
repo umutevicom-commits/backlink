@@ -1,18 +1,15 @@
 {
-  "site_name": "BoardBlog",
-  "target_url": "https://www.boardblog.net/olultursun",
-  "max_results_per_run": 35,
-  "max_pages_to_inspect": 18,
-  "request_timeout_seconds": 12,
-  "delay_between_page_checks_seconds": 1.1,
-  "search_queries": [
+  "target_url": "https://www.boardblog.net",
+  "max_results": 35,
+  "max_inspect": 18,
+  "queries": [
     "\"technology blog\" \"Leave a Reply\"",
     "\"web development\" blog \"Post a Comment\"",
     "\"SEO blog\" \"Leave a comment\"",
-    "\"Blogger tips\" \"comments\" blog",
-    "\"WordPress tutorial\" \"comments\" blog",
+    "\"Blogger tips\" comments",
+    "\"WordPress tutorial\" comments",
     "\"technology\" \"comment policy\" blog",
-    "\"web design\" blog \"guest post guidelines\"",
+    "\"web design\" \"guest post guidelines\"",
     "\"SEO\" \"write for us\" technology blog"
   ]
 }
