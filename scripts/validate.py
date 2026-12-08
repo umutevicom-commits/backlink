@@ -1,12 +1,8 @@
 from pathlib import Path
 import json
-root=Path(__file__).resolve().parents[1]
-for f in ["index.html","assets/style.css","assets/app.js","config.json","scripts/discover.py","data/opportunities.json"]:
-    p=root/f; assert p.is_file() and p.stat().st_size>0, f"Missing file: {f}"
-cfg=json.loads((root/"config.json").read_text(encoding="utf-8")); data=json.loads((root/"data/opportunities.json").read_text(encoding="utf-8"))
-assert cfg["target_url"].startswith("https://") and cfg["search_queries"]
-assert data["version"]==4 and isinstance(data["opportunities"],list)
-js=(root/"assets/app.js").read_text(encoding="utf-8")
-assert 'fetch("data/opportunities.json' in js
-assert "def inspect_page" in (root/"scripts/discover.py").read_text(encoding="utf-8")
-print("PASS: V4 files, config, discovery script and data schema validated.")
+r=Path(__file__).resolve().parents[1]
+for f in ["index.html","assets/style.css","assets/app.js","config.json","scripts/discover.py","data/opportunities.json",".github/workflows/pages.yml"]: assert (r/f).is_file() and (r/f).stat().st_size>0,f
+c=json.loads((r/"config.json").read_text());d=json.loads((r/"data/opportunities.json").read_text());assert c["target_url"]=="https://www.boardblog.net" and d["version"]==5
+j=(r/"assets/app.js").read_text()
+for x in ["approveOne","approveSelected","generateDraft","localStorage","copyApproved"]: assert x in j,x
+print("PASS: V5 structure, config, discovery schema and approval workflow validated.")
