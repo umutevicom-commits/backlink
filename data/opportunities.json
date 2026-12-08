@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "generated_at": "2026-12-08T15:27:16.806049+00:00",
+  "generated_at": "2026-12-08T15:29:09.156068+00:00",
   "total": 35,
   "inspected": 18,
   "opportunities": [
@@ -19,7 +19,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://en.wikipedia.org/wiki/Technology",
-        "checked_at": "2026-12-08T15:26:28.774022+00:00"
+        "checked_at": "2026-12-08T15:28:22.943244+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -38,7 +38,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okundu",
         "error": "HTTP Error 403: Forbidden",
-        "checked_at": "2026-12-08T15:26:30.185286+00:00"
+        "checked_at": "2026-12-08T15:28:24.144820+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -57,7 +57,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okundu",
         "error": "HTTP Error 403: Forbidden",
-        "checked_at": "2026-12-08T15:26:31.427807+00:00"
+        "checked_at": "2026-12-08T15:28:25.398112+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -76,7 +76,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okunamadı",
         "error": "The read operation timed out",
-        "checked_at": "2026-12-08T15:26:56.766503+00:00"
+        "checked_at": "2026-12-08T15:28:50.640117+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -96,7 +96,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://www.technologyreview.com/",
-        "checked_at": "2026-12-08T15:26:58.124114+00:00"
+        "checked_at": "2026-12-08T15:28:51.918676+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -116,7 +116,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://www.cnn.com/business/tech",
-        "checked_at": "2026-12-08T15:26:59.449956+00:00"
+        "checked_at": "2026-12-08T15:28:53.136595+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -135,7 +135,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okundu",
         "error": "HTTP Error 403: Forbidden",
-        "checked_at": "2026-12-08T15:27:00.615639+00:00"
+        "checked_at": "2026-12-08T15:28:54.242582+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -154,7 +154,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okundu",
         "error": "HTTP Error 403: Forbidden",
-        "checked_at": "2026-12-08T15:27:02.269616+00:00"
+        "checked_at": "2026-12-08T15:28:55.605902+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -174,7 +174,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://scitechdaily.com/news/technology/",
-        "checked_at": "2026-12-08T15:27:03.513900+00:00"
+        "checked_at": "2026-12-08T15:28:57.063556+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -193,7 +193,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okundu",
         "error": "HTTP Error 403: Forbidden",
-        "checked_at": "2026-12-08T15:27:04.734085+00:00"
+        "checked_at": "2026-12-08T15:28:58.226587+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -208,12 +208,12 @@
         "comment_signal": "Yorum işareti tespit edilmedi",
         "comment_system": [],
         "login_signal": false,
-        "captcha_signal": true,
+        "captcha_signal": false,
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
-        "checked_url": "https://web.whatsapp.com/login/",
-        "checked_at": "2026-12-08T15:27:06.431101+00:00"
+        "checked_url": "https://web.whatsapp.com/",
+        "checked_at": "2026-12-08T15:28:59.552959+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -233,7 +233,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://www.google.com/",
-        "checked_at": "2026-12-08T15:27:07.605626+00:00"
+        "checked_at": "2026-12-08T15:29:00.732308+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -253,7 +253,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://en.wikipedia.org/wiki/World_Wide_Web",
-        "checked_at": "2026-12-08T15:27:09.011934+00:00"
+        "checked_at": "2026-12-08T15:29:02.001169+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -273,7 +273,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://www.whatsapp.com/",
-        "checked_at": "2026-12-08T15:27:10.803901+00:00"
+        "checked_at": "2026-12-08T15:29:03.375903+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -293,7 +293,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://www.google.com/chrome/",
-        "checked_at": "2026-12-08T15:27:11.996247+00:00"
+        "checked_at": "2026-12-08T15:29:04.556699+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -313,7 +313,7 @@
         "robots_status": "Robots.txt okundu",
         "http_status": 200,
         "checked_url": "https://en.wikipedia.org/wiki/Web",
-        "checked_at": "2026-12-08T15:27:13.258954+00:00"
+        "checked_at": "2026-12-08T15:29:05.843999+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -332,7 +332,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okundu",
         "error": "HTTP Error 403: Forbidden",
-        "checked_at": "2026-12-08T15:27:14.432941+00:00"
+        "checked_at": "2026-12-08T15:29:06.951874+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -351,7 +351,7 @@
         "anonymous_status": "Belirsiz — formu tarayıcıda manuel kontrol et",
         "robots_status": "Robots.txt okunamadı",
         "error": "HTTP Error 403: Forbidden",
-        "checked_at": "2026-12-08T15:27:15.805886+00:00"
+        "checked_at": "2026-12-08T15:29:08.155869+00:00"
       },
       "score": 2,
       "review_status": "Manuel inceleme bekliyor"
@@ -537,10 +537,10 @@
       "review_status": "Manuel inceleme bekliyor"
     },
     {
-      "id": "f8b664b4409f4c5a",
-      "title": "Blogger.com - Create a unique and beautiful blog easily.",
-      "url": "https://www.blogger.com/about/",
-      "snippet": "Whether sharing your expertise, breaking news, or whatever’s on your mind, you’re in good company on Blogger. Sign up to discover why millions of people have published their passions here.",
+      "id": "543a308225a9b9c2",
+      "title": "Navy Federal Credit Union | Banking, Loans, Mortgages & Credit Cards",
+      "url": "https://www.navyfederal.org/",
+      "snippet": "Navy Federal Credit Union serves the Navy, Army, Marine Corps, Air Force, Space Force, Coast Guard, veterans, DoD & their families. Join now!",
       "query": "\"Blogger tips\" comments",
       "inspection": {
         "comment_signal": "Henüz incelenmedi",
@@ -552,10 +552,10 @@
       "review_status": "Manuel inceleme bekliyor"
     },
     {
-      "id": "e83e4e3320ce96c9",
-      "title": "Blogger - Google",
-      "url": "https://www.google.com/accounts/login",
-      "snippet": "Weblog publishing tool from Google, for sharing text, photos and video.",
+      "id": "20bc1a38516a13f5",
+      "title": "Navy Federal Credit Union - Our Members are the Mission®",
+      "url": "https://digitalapps.navyfederal.org/signin/",
+      "snippet": "Not a Navy Federal Member? Join now and enjoy the support and great service of a credit union that puts your needs first.",
       "query": "\"Blogger tips\" comments",
       "inspection": {
         "comment_signal": "Henüz incelenmedi",
@@ -567,10 +567,10 @@
       "review_status": "Manuel inceleme bekliyor"
     },
     {
-      "id": "409937623cb0637a",
-      "title": "Official Blogger Blog",
-      "url": "https://blogger.googleblog.com/",
-      "snippet": "If you’re one of the millions of people who uses Blogger to share your views on current affairs, teach the world how to make sushi, or just offer a peek into your day, then you know how important it is to be able to put your personal stamp on your blog.",
+      "id": "c19fd6519e820111",
+      "title": "Mobile and Online Banking | Navy Federal Credit Union",
+      "url": "https://www.navyfederal.org/services/mobile-online-banking.html",
+      "snippet": "Build and monitor your credit with the credit-building tool powered by Bloom+ and our Mission: Credit Confidence® Dashboard View and manage your subscriptions and recurring bills easily",
       "query": "\"Blogger tips\" comments",
       "inspection": {
         "comment_signal": "Henüz incelenmedi",
@@ -582,10 +582,10 @@
       "review_status": "Manuel inceleme bekliyor"
     },
     {
-      "id": "985e2a8105542110",
-      "title": "Blogger (service) - Wikipedia",
-      "url": "https://en.wikipedia.org/wiki/Blogger_(service)",
-      "snippet": "Blogger is an American online content management system founded in 1999 that enables its users to write blogs with time-stamped entries. Pyra Labs developed it before being acquired by Google in 2003.",
+      "id": "86bf251fc0291c68",
+      "title": "Navy Federal Credit Union",
+      "url": "https://mymembership.navyfederal.org/",
+      "snippet": "Access your Navy Federal Credit Union accounts online with digital banking for convenient and secure management of your finances anytime, anywhere.",
       "query": "\"Blogger tips\" comments",
       "inspection": {
         "comment_signal": "Henüz incelenmedi",
@@ -597,10 +597,10 @@
       "review_status": "Manuel inceleme bekliyor"
     },
     {
-      "id": "b679c08d437d1278",
-      "title": "How to Create a Blog on Blogger: A Beginner's Guide - wikiHow",
-      "url": "https://www.wikihow.com/Create-a-Blogger-Blog",
-      "snippet": "If you are looking for a place to start a blog and share your ideas and interests, you can start a blog for free on Blogger. This wikiHow article teaches you how to create a blog on Blogger.",
+      "id": "f2e8a6c69ab46ee0",
+      "title": "OnlineBankingApp - Navy Federal Credit Union",
+      "url": "https://digitalomni.navyfederal.org/nfcu-online-banking/index",
+      "snippet": "OnlineBankingApp",
       "query": "\"Blogger tips\" comments",
       "inspection": {
         "comment_signal": "Henüz incelenmedi",
