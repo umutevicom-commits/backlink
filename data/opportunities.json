@@ -1,9 +1,683 @@
 {
   "version": 4,
-  "generated_at": null,
-  "run_status": "Henüz tarama yapılmadı",
+  "generated_at": "2026-12-08T15:14:31.067102+00:00",
+  "run_status": "Tamamlandı",
   "search_engine": "Bing RSS",
-  "total": 0,
-  "opportunities": [],
+  "total": 35,
+  "inspected": 18,
+  "target_url": "https://www.boardblog.net/olultursun",
+  "opportunities": [
+    {
+      "title": "Technology - Wikipedia",
+      "url": "https://en.m.wikipedia.org/wiki/Technology",
+      "snippet": "Technology is the application of conceptual knowledge to achieve practical goals, especially in a reproducible way. [1] The word technology can also mean the products resulting from such efforts, [2][3] including both tangible products such as tools or machines, and intangible ones such as software.",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:13:55.820347+00:00"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "b0c3ad047ea82302"
+    },
+    {
+      "title": "Technology | Definition, Examples, Types, & Facts | Britannica",
+      "url": "https://www.britannica.com/technology/technology",
+      "snippet": "Technology is the application of scientific knowledge to the practical aims of human life or, as it is sometimes phrased, to the change manipulation of the human environment. From hand tools to computers and engineering, technology encompasses nearly everything.",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "HTTP erişim hatası (403)",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 403,
+        "checked_at": "2026-12-08T15:13:57.030263+00:00"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "a1d7580097c452d2"
+    },
+    {
+      "title": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/",
+      "snippet": "MIT Technology Review’s What’s Next series looks across industries, trends, and technologies to give you a first look at the future. Meet the new kids nipping at the heels of the AI giants....",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Yorum işareti tespit edilmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": true,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 200,
+        "checked_at": "2026-12-08T15:13:58.439425+00:00",
+        "checked_url": "https://www.technologyreview.com/"
+      },
+      "score": 1,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "21a4a585cdbf7dd3"
+    },
+    {
+      "title": "TECHNOLOGY Definition & Meaning - Merriam-Webster",
+      "url": "https://www.merriam-webster.com/dictionary/technology",
+      "snippet": "The meaning of TECHNOLOGY is the practical application of scientific knowledge especially in a particular area : engineering. How to use technology in a sentence.",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "HTTP erişim hatası (403)",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 403,
+        "checked_at": "2026-12-08T15:13:59.778236+00:00"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "45eb2dd5c4d48f56"
+    },
+    {
+      "title": "Technology - NPR",
+      "url": "https://www.npr.org/sections/technology/",
+      "snippet": "December 1, 2026 • The Canadian government said it had detected unauthorized activity in its networks apparently involving artificial intelligence tools, warning that some public websites and...",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Sayfa okunamadı",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:01.082219+00:00",
+        "inspection_error": "The read operation timed out"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "f4a0a67a77ceb21d"
+    },
+    {
+      "title": "Tech | CNN Business",
+      "url": "https://www.cnn.com/business/tech",
+      "snippet": "View the latest technology headlines, gadget and smartphone trends, and insights from tech industry leaders.",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Yorum işareti tespit edilmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 200,
+        "checked_at": "2026-12-08T15:14:14.424630+00:00",
+        "checked_url": "https://www.cnn.com/business/tech"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "f15830fe122e1c96"
+    },
+    {
+      "title": "Technology News, Research & Innovations - SciTechDaily",
+      "url": "https://scitechdaily.com/news/technology/",
+      "snippet": "Technology refers to the tools, systems, and methods developed through scientific knowledge to solve problems, enhance capabilities, and improve quality of life.",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:15.777955+00:00"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "61344a78eca70505"
+    },
+    {
+      "title": "BBC Technology | Technology, Health, Environment, AI",
+      "url": "https://www.bbc.com/technology",
+      "snippet": "BBC Technology brings you the latest in Technology news and coverage from around the world, including health, environment, AI, and more",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Yorum işareti tespit edilmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 200,
+        "checked_at": "2026-12-08T15:14:16.995325+00:00",
+        "checked_url": "https://www.bbc.com/technology"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "d8a023d2661a5676"
+    },
+    {
+      "title": "What Is Technology? - Computer Hope",
+      "url": "https://www.computerhope.com/jargon/t/technology.htm",
+      "snippet": "Meaning of technology with our comprehensive guide, covering its evolution, benefits, challenges, and examples of modern technologies shaping the world today.",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:18.364152+00:00"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "4096a228ef682be8"
+    },
+    {
+      "title": "Technology - The Wall Street Journal",
+      "url": "https://www.wsj.com/tech?page=1",
+      "snippet": "Read the latest Technology news covering smartphone trends, AI, insights from industry leaders and Personal Tech columnists from the Wall Street Journal.",
+      "query": "\"technology blog\" \"Leave a Reply\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:19.635829+00:00"
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "e46898763ca65b3a"
+    },
+    {
+      "title": "WhatsApp Web",
+      "url": "https://web.whatsapp.com/",
+      "snippet": "Log in to WhatsApp Web for simple, reliable and private messaging on your desktop. Send and receive messages and files with ease, all for free.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:20.847940+00:00"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "3310cc9a54e3b7f8"
+    },
+    {
+      "title": "Google",
+      "url": "https://www.google.com/",
+      "snippet": "Search the world's information, including webpages, images, videos and more. Google has many special features to help you find exactly what you're looking for.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:22.156560+00:00"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "d0e196a0c25d35dd"
+    },
+    {
+      "title": "World Wide Web - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/World_Wide_Web",
+      "snippet": "Servers and resources on the World Wide Web are identified and located through a character string called a uniform resource locator (URL). The original and still very common document type is a web page formatted in Hypertext Markup Language (HTML).",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:23.327394+00:00"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "41fafe74013be30f"
+    },
+    {
+      "title": "WhatsApp | Secure and Reliable Free Private Messaging and Calling",
+      "url": "https://www.whatsapp.com/",
+      "snippet": "WhatsApp is free and offers simple, secure, reliable messaging and calling, available on phones all over the world.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Yorum işareti tespit edilmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": true,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 200,
+        "checked_at": "2026-12-08T15:14:24.559161+00:00",
+        "checked_url": "https://www.whatsapp.com/"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "dedb370f971c528e"
+    },
+    {
+      "title": ".web - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/.web",
+      "snippet": ".web is a new generic top-level domain (TLD) that is operated by Verisign. Trademarked and Premium second level domains are expected to be available in late 2026 and General Availability (GA) is expected in Q1 2027 or earlier. .web pricing is not restricted like .com and .net.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:26.004141+00:00"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "dc41d84b4ea66584"
+    },
+    {
+      "title": "Google Chrome - The Fast & Secure Web Browser Built to be Yours",
+      "url": "https://www.google.com/chrome/",
+      "snippet": "Chrome is the official web browser from Google, built to be fast, secure, and customizable. Download now and make it yours.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Robots.txt taramaya izin vermiyor",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Tarama engelli",
+        "http_status": null,
+        "checked_at": "2026-12-08T15:14:27.158237+00:00"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "f017c8050d1c5fcd"
+    },
+    {
+      "title": "Chrome Web Store",
+      "url": "https://chromewebstore.google.com/",
+      "snippet": "Supercharge your browser with extensions and themes for Chrome. Discover the standout AI extensions that made our year. Plant trees, shop sustainably, and more. Easily remove backgrounds, adjust...",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Yorum işareti tespit edilmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 200,
+        "checked_at": "2026-12-08T15:14:28.310919+00:00",
+        "checked_url": "https://chromewebstore.google.com/"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "70346912f6eaede9"
+    },
+    {
+      "title": "World Wide Web | History, Uses & Benefits | Britannica",
+      "url": "https://www.britannica.com/topic/World-Wide-Web",
+      "snippet": "World Wide Web, the leading information retrieval service of the Internet (the worldwide computer network). The Web gives users access to a vast array of content that is connected by means of hyperlinks, electronic connections that link related pieces of information.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "HTTP erişim hatası (403)",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "İzin veriliyor",
+        "http_status": 403,
+        "checked_at": "2026-12-08T15:14:29.777169+00:00"
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "180dc33f2b260ae4"
+    },
+    {
+      "title": "THE WEB Definition & Meaning - Merriam-Webster",
+      "url": "https://www.merriam-webster.com/dictionary/the%20Web",
+      "snippet": "The meaning of THE WEB is the part of the Internet that is accessed through a special program (called a browser) and that is made up of many documents which are linked together.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "93f7363ec8d5d619",
+      "user_notes": ""
+    },
+    {
+      "title": "Website Builder, Hosting, & Domain Names | Network Solutions",
+      "url": "https://www.web.com/",
+      "snippet": "Find the perfect domain that fits your brand. We'll suggest names and check availability instantly. Your AI-designed website is ready to publish. One click and you're live with hosting. Your perfect name, found instantly. AI suggests domain names that fit your brand personality and checks real-time availability across all extensions.",
+      "query": "\"web development\" blog \"Post a Comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 0,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "4f8636666208e3b8",
+      "user_notes": ""
+    },
+    {
+      "title": "What Is SEO? Search Engine Optimization Guide for 2026",
+      "url": "https://www.seo.com/basics/glossary/seo/",
+      "snippet": "What is SEO? Learn how search engine optimization works, from ranking factors to core components. Discover how SEO boosts visibility and traffic to your site.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "806f2c8abe3b6562",
+      "user_notes": ""
+    },
+    {
+      "title": "SEO Global Home",
+      "url": "https://www.seo-usa.org/",
+      "snippet": "Founded in 1963 during the Civil Rights Movement, SEO closes educational and career opportunity gaps for 7,000+ ambitious young people annually. All are welcome to apply.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "326b6922a07f2d9e",
+      "user_notes": ""
+    },
+    {
+      "title": "What Is SEO? Search Engine Optimization for Beginners (2027)",
+      "url": "https://onelittleweb.com/seo-guide/what-is-seo/",
+      "snippet": "What is SEO? SEO stands for search engine optimization. It is everything you do to help a search engine find your pages, understand what they’re about, and decide they deserve to rank. Think of a search engine as a librarian with a few hundred billion books and less than a second to answer each question.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "aa587ec427255445",
+      "user_notes": ""
+    },
+    {
+      "title": "SEO Basics: Beginner's Guide to SEO From SEO.com",
+      "url": "https://www.seo.com/basics/",
+      "snippet": "SEO Basics: The Beginner’s Guide to SEO From SEO Experts Master SEO basics with our beginner’s guide, exploring the importance of SEO, how search engines function, and practical steps to kick-start your SEO journey.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "c92526bdd23a8fb2",
+      "user_notes": ""
+    },
+    {
+      "title": "What is SEO? A complete guide to search engine optimization",
+      "url": "https://www.semrush.com/blog/what-is-seo/",
+      "snippet": "SEO is how you earn visibility in search results and AI answers. Learn how to start in this guide.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "abaa61674b54ddbc",
+      "user_notes": ""
+    },
+    {
+      "title": "SEO Starter Guide: The Basics | Google Search Central | Documentation ...",
+      "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+      "snippet": "A knowledge of basic SEO can have a noticeable impact. Explore the Google SEO starter guide for an overview of search engine optimization essentials.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "0af9dc7e5cf2ca4a",
+      "user_notes": ""
+    },
+    {
+      "title": "SEO basics: How to do SEO for beginners - Semrush",
+      "url": "https://www.semrush.com/blog/seo-basics/",
+      "snippet": "Learn the basics of SEO — keyword research, technical SEO, etc. — to show prominently in search results.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "1e7868d92d1f3168",
+      "user_notes": ""
+    },
+    {
+      "title": "What Is SEO - Search Engine Optimization?",
+      "url": "https://searchengineland.com/guide/what-is-seo",
+      "snippet": "What is SEO: The key takeaway SEO (Search Engine Optimization) is the practice of optimizing websites and digital content to increase visibility, traffic, and brand authority across search engines ...",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "0222dae18656304b",
+      "user_notes": ""
+    },
+    {
+      "title": "Search engine optimization - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Search_engine_optimization",
+      "snippet": "Search engine optimization (SEO) is the practice of improving the visibility and overall performance of websites and web pages in search engine results pages (SERPs). [1] It focuses on increasing the quantity and quality of traffic from unpaid (organic) search results rather than paid advertising. [2] SEO applies to multiple search formats, including web, image, video, news, academic, and ...",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "78f2fd01e9ee2d29",
+      "user_notes": ""
+    },
+    {
+      "title": "SEO: The Complete Guide for Beginners - Ahrefs",
+      "url": "https://ahrefs.com/seo",
+      "snippet": "Comprehensive SEO guides to help you improve your rankings and build real-world SEO skills—fully updated for AI Overviews, ChatGPT, and the AI search era.",
+      "query": "\"SEO blog\" \"Leave a comment\"",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "16f26fccee987228",
+      "user_notes": ""
+    },
+    {
+      "title": "Blogger.com - Create a unique and beautiful blog easily.",
+      "url": "https://www.blogger.com/about/",
+      "snippet": "Whether sharing your expertise, breaking news, or whatever’s on your mind, you’re in good company on Blogger. Sign up to discover why millions of people have published their passions here.",
+      "query": "\"Blogger tips\" \"comments\" blog",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "f8b664b4409f4c5a",
+      "user_notes": ""
+    },
+    {
+      "title": "Blogger - Google",
+      "url": "https://www.google.com/accounts/login?service=blogger",
+      "snippet": "Weblog publishing tool from Google, for sharing text, photos and video.",
+      "query": "\"Blogger tips\" \"comments\" blog",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "c744a06366debff1",
+      "user_notes": ""
+    },
+    {
+      "title": "Official Blogger Blog",
+      "url": "https://blogger.googleblog.com/",
+      "snippet": "If you’re one of the millions of people who uses Blogger to share your views on current affairs, teach the world how to make sushi, or just offer a peek into your day, then you know how important it is to be able to put your personal stamp on your blog.",
+      "query": "\"Blogger tips\" \"comments\" blog",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "409937623cb0637a",
+      "user_notes": ""
+    },
+    {
+      "title": "Blogger (service) - Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Blogger_(service)",
+      "snippet": "Blogger is an American online content management system founded in 1999 that enables its users to write blogs with time-stamped entries. Pyra Labs developed it before being acquired by Google in 2003.",
+      "query": "\"Blogger tips\" \"comments\" blog",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "985e2a8105542110",
+      "user_notes": ""
+    },
+    {
+      "title": "How to Create a Blog on Blogger: A Beginner's Guide - wikiHow",
+      "url": "https://www.wikihow.com/Create-a-Blogger-Blog",
+      "snippet": "If you are looking for a place to start a blog and share your ideas and interests, you can start a blog for free on Blogger. This wikiHow article teaches you how to create a blog on Blogger.",
+      "query": "\"Blogger tips\" \"comments\" blog",
+      "inspection": {
+        "comment_signal": "Henüz incelenmedi",
+        "comment_system": [],
+        "login_signal": false,
+        "captcha_signal": false,
+        "anonymous_status": "Belirsiz — manuel kontrol gerekli",
+        "robots_status": "Kontrol edilmedi",
+        "http_status": null
+      },
+      "score": 2,
+      "review_status": "Manuel inceleme bekliyor",
+      "id": "b679c08d437d1278",
+      "user_notes": ""
+    }
+  ],
   "errors": []
 }
