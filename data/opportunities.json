@@ -1,11 +1,7 @@
 {
-  "version": 4,
-  "generated_at": "2026-12-08T15:25:17.508989+00:00",
-  "run_status": "Sonuç bulunamadı veya arama kaynağına erişilemedi",
-  "search_engine": "Bing RSS",
+  "version": 5,
+  "generated_at": null,
   "total": 0,
-  "inspected": 0,
-  "target_url": "https://www.boardblog.net",
   "opportunities": [],
   "errors": []
 }
