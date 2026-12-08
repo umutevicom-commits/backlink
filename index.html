@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b1422">
+  <meta name="description" content="BoardBlog Global Backlink Studio — etik bağlantı fırsatları, katkı taslakları ve backlink kayıt yönetimi.">
+  <title>BoardBlog Global Backlink Studio V3</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23e5b85c'/%3E%3Cpath d='M18 14h18a12 12 0 0 1 0 24H18zm0 24h22a12 12 0 0 1 0 24H18z' fill='%230b1422'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brandmark">B</span><span>BOARDBLOG<small>GLOBAL BACKLINK STUDIO · V3</small></span></a>
+  <div class="topright"><span class="live-dot"></span><span>LOCAL WORKSPACE</span><button class="btn btn-quiet" id="helpBtn">Kullanım rehberi</button></div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">EDITORIAL OUTREACH & LINK INTELLIGENCE</div>
+    <h1>Bağlantı kur.<br><em>Değer üret.</em></h1>
+    <p>BoardBlog için global yayın ve topluluk fırsatlarını keşfet, her katkıyı bulunduğu konuya göre hazırla ve kazanılan bağlantıları tek panelden takip et.</p>
+    <div class="hero-actions"><a class="btn btn-gold" href="#discover">Fırsat keşfet <span>↘</span></a><span class="micro">API anahtarı yok · Sunucu gerektirmez · GitHub Pages uyumlu</span></div>
+  </section>
+
+  <section class="stats" aria-label="İş akışı istatistikleri">
+    <article><span>KEŞFEDİLEN FIRSAT</span><strong id="statProspects">0</strong><small>Çalışma alanındaki kayıt</small></article>
+    <article><span>TAKİPTE</span><strong id="statActive">0</strong><small>İnceleme / katkı süreci</small></article>
+    <article><span>YAYINLANAN LİNK</span><strong id="statLive">0</strong><small>Manuel olarak doğrulandı</small></article>
+    <article><span>KATKI TASLAĞI</span><strong id="statDrafts">0</strong><small>Kaydedilen özgün metin</small></article>
+  </section>
+
+  <section class="section" id="discover">
+    <div class="section-head"><div><div class="eyebrow">01 / GLOBAL DISCOVERY</div><h2>Yeni fırsatları keşfet</h2><p>Arama sorguları, herkese açık blog ve topluluk sayfalarını bulmana yardımcı olur. Sonuçları sen inceleyip uygun olanları listeye eklersin.</p></div></div>
+    <div class="panel discovery">
+      <div class="field"><label for="niche">Konu / niş</label><input id="niche" value="technology blogging SEO web development" maxlength="120"></div>
+      <div class="field"><label for="language">Arama dili</label><select id="language"><option value="en">İngilizce / Global</option><option value="tr">Türkçe</option><option value="all">Çok dilli</option></select></div>
+      <div class="field"><label for="engine">Arama motoru</label><select id="engine"><option value="google">Google</option><option value="bing">Bing</option><option value="ddg">DuckDuckGo</option></select></div>
+      <button class="btn btn-gold" id="searchBtn">Arama sorgularını aç ↗</button>
+      <div class="query-list" id="queryList"></div>
+      <p class="notice"><b>Şeffaflık:</b> GitHub Pages tarayıcısı, arama motorlarını arka planda tarayamaz veya üçüncü taraf yorum alanlarını güvenilir biçimde okuyamaz. Bu bölüm gerçek arama sayfalarını açar; otomatik tarama ya da yorum gönderimi yaptığını iddia etmez.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head row-head"><div><div class="eyebrow">02 / OPPORTUNITY PIPELINE</div><h2>Fırsat yönetimi</h2><p>Bulduğun blogları ekle, uygunluğunu değerlendir ve aşamalarını takip et.</p></div><button class="btn btn-outline" id="addProspectBtn">＋ Fırsat ekle</button></div>
+    <div class="toolbar">
+      <input id="filterText" placeholder="Site, konu veya not ara…" aria-label="Fırsatlarda ara">
+      <select id="filterStatus" aria-label="Duruma göre filtrele"><option value="">Tüm durumlar</option><option>Yeni</option><option>İnceleniyor</option><option>Uygun</option><option>Katkı hazır</option><option>Gönderildi</option><option>Yayınlandı</option><option>Uygun değil</option></select>
+      <select id="filterType" aria-label="Türüne göre filtrele"><option value="">Tüm türler</option><option>Blog yorumu</option><option>Konuk yazı</option><option>Topluluk</option><option>Profil</option><option>Kaynak sayfası</option><option>Diğer</option></select>
+    </div>
+    <div class="prospect-list" id="prospectList"></div>
+    <p class="empty-note" id="emptyProspects">Henüz fırsat eklenmedi. Arama sonuçlarından uygun sayfaları seçip “Fırsat ekle” ile kaydet.</p>
+  </section>
+
+  <section class="section" id="editor">
+    <div class="section-head"><div><div class="eyebrow">03 / CONTEXTUAL CONTRIBUTION</div><h2>Konuya özel katkı editörü</h2><p>Yalnızca gerçekten okuduğun ve katkı sunabileceğin yazılar için özgün bir yanıt hazırla.</p></div></div>
+    <div class="panel">
+      <div class="editor-grid">
+        <div>
+          <label for="draftSite">Kaynak blog / yazı</label><input id="draftSite" placeholder="Blog veya yazı başlığı">
+          <label for="draftUrl">Yazı adresi (isteğe bağlı)</label><input id="draftUrl" type="url" placeholder="https://example.com/article">
+          <label for="draftTopic">Yazının konusu</label><input id="draftTopic" placeholder="Örn. Blogger forumlarında SEO">
+          <label for="draftPoint">Eklemek istediğin gerçek deneyim / bilgi</label><textarea id="draftPoint" rows="3" placeholder="Yazıda eksik kalan noktayı, kendi deneyimini veya somut önerini belirt."></textarea>
+          <label for="draftText">Katkı metni</label><textarea id="draftText" rows="6" placeholder="Kendi cümlelerinle, yazının konusuna doğrudan cevap veren faydalı bir katkı yaz…"></textarea>
+          <label for="draftLink">İlgili BoardBlog bağlantısı</label><input id="draftLink" type="url" value="https://www.boardblog.net/olultursun">
+          <div class="actions"><button class="btn btn-gold" id="saveDraft">Taslağı kaydet</button><button class="btn btn-outline" id="copyDraft">Metni kopyala</button><button class="btn btn-quiet" id="clearDraft">Temizle</button></div>
+        </div>
+        <aside class="editor-aside"><div class="eyebrow">EDITORIAL CHECK</div><h3>Yayınlamadan önce</h3><ul><li>Yazının tamamını oku ve gerçekten konuya cevap ver.</li><li>Yorumda yalnızca BoardBlog bağlantısını bırakma.</li><li>Bağlantı, okuyucuya ek kaynak sağlıyorsa ekle.</li><li>Anonimlik veya dofollow garantisi varsayma.</li><li>Site kurallarına ve reklam açıklamalarına uy.</li></ul><div class="callout">İyi katkı, bağlantı olmasa da okuyucuya değer katmalıdır.</div></aside>
+      </div>
+      <div class="saved-drafts" id="draftList"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">04 / LINK REGISTER</div><h2>Backlink kayıt defteri</h2><p>Yayınlanan kaynak sayfaları ve BoardBlog hedeflerini kayıt altında tut.</p></div></div>
+    <div class="panel">
+      <div class="form-grid">
+        <div><label for="linkSource">Kaynak sayfa URL</label><input id="linkSource" type="url" placeholder="https://blog.example.com/post"></div>
+        <div><label for="linkTarget">BoardBlog hedef URL</label><input id="linkTarget" type="url" value="https://www.boardblog.net/olultursun"></div>
+        <div><label for="linkType">Bağlantı niteliği</label><select id="linkType"><option>Kontrol edilmedi</option><option>Follow (manuel doğrulandı)</option><option>Nofollow</option><option>UGC</option><option>Sponsored</option></select></div>
+        <div><label for="linkStatus">Yayın durumu</label><select id="linkStatus"><option>Kontrol bekliyor</option><option>Yayında</option><option>Kaldırıldı</option></select></div>
+      </div>
+      <button class="btn btn-gold" id="addLink">＋ Bağlantıyı kaydet</button>
+      <div class="table-wrap" id="linkList"></div>
+      <p class="notice">Bağlantı niteliği otomatik doğrulanmış sayılmaz. Tarayıcıların CORS güvenlik sınırları nedeniyle dış sitelerin HTML kodu çoğu zaman doğrudan okunamaz; kaynak sayfayı açıp bağlantıyı manuel kontrol et.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">05 / DATA & CONTROL</div><h2>Veri ve güvenlik</h2><p>Kayıtların bu tarayıcıda saklanır. Düzenli yedek al.</p></div></div>
+    <div class="panel data-panel">
+      <div><h3>Çalışma alanı yedekleme</h3><p>JSON dosyası tüm fırsatları, taslakları ve backlink kayıtlarını içerir. CSV dosyası fırsatları elektronik tabloya aktarır.</p></div>
+      <div class="actions vertical"><button class="btn btn-gold" id="exportJson">JSON yedekle ↓</button><button class="btn btn-outline" id="importBtn">JSON içe aktar ↑</button><input id="importFile" type="file" accept="application/json,.json" hidden><button class="btn btn-outline" id="exportCsv">Fırsatları CSV indir ↓</button><button class="btn btn-danger" id="resetData">Yerel verileri sıfırla</button></div>
+    </div>
+  </section>
+  <footer><span>© <span id="year"></span> BoardBlog · Global Backlink Studio V3</span><span>Static app · No tracking · Local-first</span></footer>
+</main>
+<dialog id="prospectDialog">
+  <form method="dialog" id="prospectForm">
+    <button class="dialog-close" value="cancel" aria-label="Kapat">×</button>
+    <div class="eyebrow">NEW OPPORTUNITY</div><h2>Fırsat kaydı oluştur</h2>
+    <label for="pName">Site / blog adı</label><input id="pName" required maxlength="120">
+    <label for="pUrl">Blog veya yazı URL'si</label><input id="pUrl" type="url" required placeholder="https://example.com/post">
+    <label for="pType">Fırsat türü</label><select id="pType"><option>Blog yorumu</option><option>Konuk yazı</option><option>Topluluk</option><option>Profil</option><option>Kaynak sayfası</option><option>Diğer</option></select>
+    <label for="pStatus">Durum</label><select id="pStatus"><option>Yeni</option><option>İnceleniyor</option><option>Uygun</option><option>Katkı hazır</option><option>Gönderildi</option><option>Yayınlandı</option><option>Uygun değil</option></select>
+    <label for="pNotes">Not / neden uygun?</label><textarea id="pNotes" rows="3" maxlength="1000"></textarea>
+    <div class="actions"><button class="btn btn-gold" id="saveProspect" value="default">Kaydet</button><button class="btn btn-outline" value="cancel">Vazgeç</button></div>
+  </form>
+</dialog>
+<dialog id="helpDialog"><button class="dialog-close" id="closeHelp">×</button><div class="eyebrow">QUICK START</div><h2>Nasıl kullanılır?</h2><ol class="help-list"><li><b>Keşif:</b> Nişini yaz ve arama sorgularını aç. Blogları kendin incele.</li><li><b>Fırsat ekle:</b> Yorum veya katkı alanı açık ve konuya uygun sayfaları kaydet.</li><li><b>Katkı hazırla:</b> Yazıyı oku, özgün bir cevap oluştur ve gerekiyorsa ilgili kaynağı ekle.</li><li><b>Takip et:</b> Aşamayı güncelle; bağlantı gerçekten yayındaysa kayıt defterine ekle.</li><li><b>Yedekle:</b> JSON yedeğini indir. Tarayıcı verileri temizlenirse kayıtlar silinebilir.</li></ol><p class="notice">Bu araç otomatik hesap açmaz, anonim yorum göndermez, CAPTCHA aşmaz ve arama motorlarını arka planda taramaz. Bu özellikler GitHub Pages'in statik çalışma modeliyle uyumlu değildir.</p></dialog>
+<script src="assets/app.js" defer></script>
+</body></html>
