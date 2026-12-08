@@ -1,26 +1,47 @@
-name: Deploy BoardBlog Backlink Studio V3
+name: BoardBlog V4 Global Discovery and Pages Deploy
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 7 * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: "boardblog-v4-pages"
+  cancel-in-progress: false
 jobs:
-  build:
+  discover-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Validate static application
-        run: python3 build.py
-      - name: Setup Pages
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run public blog discovery
+        run: python scripts/discover.py
+      - name: Save discovery data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/opportunities.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update V4 discovery results"
+            git push
+          else
+            echo "No discovery data changes."
+          fi
+      - name: Validate application
+        run: python scripts/validate.py
+      - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload artifact
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
@@ -29,7 +50,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: discover-and-build
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
