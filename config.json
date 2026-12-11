@@ -1,15 +1,144 @@
 {
-  "target_url": "https://www.boardblog.net",
-  "max_results": 35,
-  "max_inspect": 18,
-  "queries": [
-    "\"technology blog\" \"Leave a Reply\"",
-    "\"web development\" blog \"Post a Comment\"",
-    "\"SEO blog\" \"Leave a comment\"",
-    "\"Blogger tips\" comments",
-    "\"WordPress tutorial\" comments",
-    "\"technology\" \"comment policy\" blog",
-    "\"web design\" \"guest post guidelines\"",
-    "\"SEO\" \"write for us\" technology blog"
-  ]
+ "target_url": "https://boardblog.net",
+ "use_bing": true,
+ "max_candidates": 120,
+ "max_inspect": 40,
+ "max_per_domain": 2,
+ "max_total": 120,
+ "retention_days": 21,
+ "request_delay": 1.0,
+ "time_budget_s": 600,
+ "exclude_domains": [
+  "wikipedia.org",
+  "wikimedia.org",
+  "google.com",
+  "youtube.com",
+  "youtu.be",
+  "facebook.com",
+  "instagram.com",
+  "twitter.com",
+  "x.com",
+  "linkedin.com",
+  "reddit.com",
+  "pinterest.com",
+  "whatsapp.com",
+  "tiktok.com",
+  "github.com",
+  "medium.com",
+  "quora.com",
+  "amazon.com",
+  "merriam-webster.com",
+  "w3.org",
+  "nasa.gov",
+  "bing.com",
+  "microsoft.com",
+  "apple.com"
+ ],
+ "languages": [
+  {
+   "lang": "tr",
+   "mkt": "tr-TR",
+   "queries": [
+    "teknoloji blog \"Yorum Gönder\"",
+    "teknoloji blog \"Yorum yap\"",
+    "teknoloji blog \"Bir yanıt yazın\"",
+    "web tasarım blog \"Yorum Gönder\"",
+    "web tasarım blog \"Yorum yap\"",
+    "web tasarım blog \"Bir yanıt yazın\"",
+    "blog yazma blog \"Yorum Gönder\"",
+    "blog yazma blog \"Yorum yap\"",
+    "blog yazma blog \"Bir yanıt yazın\"",
+    "site:blogspot.com.tr teknoloji \"Yorum Gönder\""
+   ]
+  },
+  {
+   "lang": "en",
+   "mkt": "en-US",
+   "queries": [
+    "technology blog \"Leave a Reply\"",
+    "technology blog \"Post a Comment\"",
+    "web development blog \"Leave a Reply\"",
+    "web development blog \"Post a Comment\"",
+    "blogging tips blog \"Leave a Reply\"",
+    "blogging tips blog \"Post a Comment\"",
+    "site:blogspot.com technology \"Post a Comment\""
+   ]
+  },
+  {
+   "lang": "zh",
+   "mkt": "zh-CN",
+   "queries": [
+    "科技 blog \"发表评论\"",
+    "科技 blog \"发表回复\"",
+    "网站建设 blog \"发表评论\"",
+    "网站建设 blog \"发表回复\""
+   ]
+  },
+  {
+   "lang": "es",
+   "mkt": "es-ES",
+   "queries": [
+    "tecnología blog \"Deja un comentario\"",
+    "tecnología blog \"Publicar un comentario\"",
+    "diseño web blog \"Deja un comentario\"",
+    "diseño web blog \"Publicar un comentario\""
+   ]
+  },
+  {
+   "lang": "de",
+   "mkt": "de-DE",
+   "queries": [
+    "Technik blog \"Schreibe einen Kommentar\"",
+    "Technik blog \"Kommentar schreiben\"",
+    "Webentwicklung blog \"Schreibe einen Kommentar\"",
+    "Webentwicklung blog \"Kommentar schreiben\""
+   ]
+  },
+  {
+   "lang": "fr",
+   "mkt": "fr-FR",
+   "queries": [
+    "technologie blog \"Laisser un commentaire\"",
+    "développement web blog \"Laisser un commentaire\""
+   ]
+  },
+  {
+   "lang": "pt",
+   "mkt": "pt-BR",
+   "queries": [
+    "tecnologia blog \"Deixe um comentário\"",
+    "tecnologia blog \"Postar um comentário\"",
+    "desenvolvimento web blog \"Deixe um comentário\"",
+    "desenvolvimento web blog \"Postar um comentário\""
+   ]
+  },
+  {
+   "lang": "ru",
+   "mkt": "ru-RU",
+   "queries": [
+    "технологии blog \"Оставить комментарий\"",
+    "веб разработка blog \"Оставить комментарий\""
+   ]
+  },
+  {
+   "lang": "ja",
+   "mkt": "ja-JP",
+   "queries": [
+    "テクノロジー blog \"コメントする\"",
+    "テクノロジー blog \"コメントを残す\"",
+    "ウェブ制作 blog \"コメントする\"",
+    "ウェブ制作 blog \"コメントを残す\""
+   ]
+  },
+  {
+   "lang": "id",
+   "mkt": "id-ID",
+   "queries": [
+    "teknologi blog \"Tinggalkan Balasan\"",
+    "teknologi blog \"Kirim Komentar\"",
+    "desain web blog \"Tinggalkan Balasan\"",
+    "desain web blog \"Kirim Komentar\""
+   ]
+  }
+ ]
 }

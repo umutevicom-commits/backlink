@@ -1,1 +1,76 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081321"><title>BoardBlog Global Backlink Engine V5</title><link rel="stylesheet" href="assets/style.css"></head><body><header><a class="brand" href="#"><b>B</b><span>BOARDBLOG<small>GLOBAL BACKLINK ENGINE · V5 FINAL</small></span></a><button id="refresh">Veriyi yenile ↻</button></header><main><section class="hero"><small>GLOBAL DISCOVERY · CONTEXTUAL COMMENT DRAFTS</small><h1>Backlink fırsatlarını<br><em>akıllıca yönet.</em></h1><p>Global blog adaylarını keşfet. Her yazının başlık ve açıklamasına göre kısa yorum taslağı oluştur. Tek tek veya topluca onayla; son yayın adımını kaynak sitenin yorum alanında tamamla.</p></section><section class="stats"><article>KEŞFEDİLEN<strong id="total">—</strong></article><article>YORUM SİNYALİ<strong id="comments">—</strong></article><article>ONAYLANAN<strong id="approved">0</strong></article><article>SON TARAMA<strong id="lastRun">—</strong></article></section><section><div class="sectiontop"><div><small>01 / DISCOVERY</small><h2>Bulunan bloglar</h2></div><a href="https://www.boardblog.net" target="_blank" rel="noopener">BoardBlog'u aç ↗</a></div><div class="filters"><input id="search" placeholder="Blog veya konu ara"><select id="signal"><option value="">Tüm yorum durumları</option><option value="signal">Yorum işareti bulundu</option><option value="login">Giriş işareti</option><option value="unchecked">İncelenmedi</option></select><select id="sort"><option value="score">En uygun sinyal</option><option value="newest">En yeni</option><option value="alpha">A–Z</option></select></div><div id="results">Keşif verisi yükleniyor…</div></section><section class="queue"><div class="sectiontop"><div><small>02 / APPROVAL WORKSPACE</small><h2>Yorum onay kuyruğu</h2></div><div><button id="approveSelected">Seçilenleri toplu onayla</button> <button id="copyApproved">Onaylı yorumları kopyala</button></div></div><aside><b>Önemli:</b> Onay, taslağı onaylı listeye alır; üçüncü taraf bloga otomatik göndermez. Kaynak siteyi açıp kurallarına göre son gönderimi sen yaparsın.</aside><div id="queueList">Henüz yorum taslağı yok.</div><p><span id="queueCount">0 taslak</span> <button id="exportQueue">JSON yedeği indir</button></p></section><footer>© BoardBlog · GitHub Pages + GitHub Actions</footer></main><dialog id="detail"><button id="close">Kapat ×</button><div id="detailBody"></div></dialog><script src="assets/app.js" defer></script></body></html>
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#081321">
+<meta name="description" content="Robots.txt'e uyan, yorumu açık blog yazıları için kullanıcı onaylı yorum taslağı çalışma masası. Hiçbir şey otomatik gönderilmez.">
+<title>BoardBlog Comment Workspace</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#results" data-i18n="sec_disc">Bulunan bloglar</a>
+<header class="top">
+  <a class="brand" href="./"><b aria-hidden="true">B</b><span>BoardBlog<small data-i18n="tagline">Yorum taslağı çalışma masası</small></span></a>
+  <div class="top-actions">
+    <label class="sr" for="uiLang" data-i18n="ui_lang">Arayüz dili</label><select id="uiLang"></select>
+    <button type="button" id="refresh" data-i18n="refresh">Veriyi yenile</button>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <h1 data-i18n="h1">Blog yorumlarını hazırla, kontrol et, kendin yayınla.</h1>
+    <p data-i18n="hero"></p>
+    <dl class="stats">
+      <div><dt data-i18n="st_found">Uygun aday</dt><dd id="stFound">0</dd></div>
+      <div><dt data-i18n="st_queue">Kuyrukta</dt><dd id="stQueue">0</dd></div>
+      <div><dt data-i18n="st_approved">Onaylı</dt><dd id="stAppr">0</dd></div>
+      <div><dt data-i18n="st_last">Son tarama</dt><dd id="stLast" class="small">—</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="h-disc">
+    <div class="sectiontop"><h2 id="h-disc" data-i18n="sec_disc">Bulunan bloglar</h2><a class="ext" href="https://boardblog.net" target="_blank" rel="noopener noreferrer">boardblog.net</a></div>
+    <div class="filters">
+      <input id="search" type="search" data-i18n-ph="search" data-i18n-aria="search" placeholder="Blog veya konu ara" autocomplete="off">
+      <select id="lang" data-i18n-aria="all_langs" aria-label="Dil"></select>
+      <select id="sort" data-i18n-aria="sort" aria-label="Sort"><option value="score" data-i18n="sort_score">En uygun</option><option value="newest" data-i18n="sort_new">En yeni</option><option value="az" data-i18n="sort_az">A–Z</option></select>
+      <label class="chk"><input type="checkbox" id="nocaptcha"> <span data-i18n="only_nocaptcha">Yalnızca CAPTCHA'sız</span></label>
+    </div>
+    <div class="toolbar">
+      <label class="chk"><input type="checkbox" id="selAll"> <span data-i18n="select_all">Görünenlerin tümünü seç</span></label>
+      <button type="button" id="genSel" data-i18n="gen_sel">Seçilenler için taslak üret</button>
+      <button type="button" id="genAll" data-i18n="gen_all">Tüm uygun adaylar için taslak hazırla</button>
+    </div>
+    <p class="hint" data-i18n="local_hint"></p>
+    <div id="results" class="grid" aria-live="polite"></div>
+    <p class="center"><button type="button" id="more" hidden data-i18n="more">Daha fazla göster</button></p>
+  </section>
+
+  <section aria-labelledby="h-q">
+    <div class="sectiontop"><h2 id="h-q" data-i18n="sec_queue">Onay kuyruğu</h2></div>
+    <p class="note" data-i18n="q_note"></p>
+    <p class="hint" data-i18n="link_hint"></p>
+    <div class="toolbar">
+      <label class="chk"><input type="checkbox" id="qSelAll"> <span data-i18n="q_sel_all">Tümünü seç</span></label>
+      <button type="button" id="approveSel" data-i18n="approve_sel">Seçilenleri onayla</button>
+      <button type="button" id="openNext" data-i18n="open_next">Sıradaki onaylıyı aç + kopyala</button>
+      <button type="button" id="copyApproved" data-i18n="copy_ok">Onaylıları kopyala</button>
+      <button type="button" id="exportQueue" data-i18n="export">JSON yedeği indir</button>
+      <label class="btn filebtn"><span data-i18n="import">Yedek yükle</span><input type="file" id="importQueue" accept="application/json,.json"></label>
+    </div>
+    <div id="queueList" class="grid"></div>
+  </section>
+</main>
+<footer><p>© BoardBlog · GitHub Pages + GitHub Actions · MIT</p></footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="confirm" aria-labelledby="confirmMsg"><p id="confirmMsg"></p><div class="actions"><button type="button" id="confirmOk"></button><button type="button" id="confirmCancel" data-i18n="abort">Vazgeç</button></div></dialog>
+<noscript><p class="note">Bu araç JavaScript gerektirir. / This tool requires JavaScript.</p></noscript>
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>

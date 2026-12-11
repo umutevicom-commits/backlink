@@ -1,0 +1,4 @@
+# Optional, API-free source: one URL per line.
+#  - A bare host (https://example.blogspot.com/) is expanded through its public blog feed (robots.txt is honoured).
+#  - A URL with a path is inspected as a single post.
+# Add blogs you are allowed to comment on. Lines starting with # are ignored.
