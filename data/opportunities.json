@@ -1,6 +1,6 @@
 {
  "version": 6,
- "generated_at": "2026-12-11T07:40:55.731365+00:00",
+ "generated_at": null,
  "stats": {
   "candidates": 0,
   "inspected": 0,
@@ -8,10 +8,5 @@
   "rejected": {}
  },
  "opportunities": [],
- "errors": [
-  {
-   "source": "bing",
-   "error": "skipped: robots.txt check for bing.com returned 'disallowed'"
-  }
- ]
+ "errors": []
 }
