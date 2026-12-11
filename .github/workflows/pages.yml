@@ -1,36 +1,57 @@
-name: BoardBlog V5 Discovery and Pages Deploy
+name: Discover and deploy
+
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "23 7 * * *"
+    - cron: "23 7 * * *"   # 07:23 UTC daily (GitHub may delay scheduled runs)
   workflow_dispatch:
+
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: python scripts/discover.py
-      - name: Save discovery data
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Unit tests
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/opportunities.json
-          if ! git diff --cached --quiet; then git commit -m "Update V5 discovery"; git push; fi
-      - run: python scripts/validate.py
+          python -m unittest discover -s tests -p "test_*.py"
+          node --test tests/client.test.mjs
+      - name: Fetch previously published data (keeps results between runs)
+        run: curl -fsS --max-time 30 -o data/previous.json "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/opportunities.json" || echo "no previous data"
+      - name: Discover (never fails the deploy)
+        continue-on-error: true
+        env:
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}   # optional secret; never committed or shipped to the browser
+        run: python scripts/discover.py --previous data/previous.json
+      - name: Validate
+        run: python scripts/validate.py
+      - name: Assemble site
+        run: |
+          mkdir _site
+          cp -r index.html config.json assets data .nojekyll _site/
+          rm -f _site/data/previous.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
-        with: {path: .}
+        with: { path: _site }
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
