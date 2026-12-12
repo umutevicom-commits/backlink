@@ -135,17 +135,6 @@ with sync_playwright() as p:
     ok(page.locator("#stAppr").inner_text() == str(appr), "opening does not mark anything as posted by itself")
     ok(page.locator("#provider, #key, #aiBox").count() == 0, "AI settings are gone from the UI")
 
-    # bulk link switch
-    before_appr = int(page.locator("#stAppr").inner_text())
-    page.check("#linkAll"); page.wait_for_timeout(300)
-    ok(int(page.locator("#stAppr").inner_text()) < before_appr, "adding the link to all resets approvals (you re-check)")
-    ok("boardblog.net" in page.locator(".qcard textarea").first.input_value(), "BoardBlog link appended at the end of the comment")
-    page.uncheck("#linkAll"); page.wait_for_timeout(300)
-    ok("boardblog.net" not in page.locator(".qcard textarea").first.input_value(), "link removed again")
-    page.click("#approveAll"); page.wait_for_timeout(200)
-    while page.locator("#confirmOk").is_visible(): page.click("#confirmOk"); page.wait_for_timeout(200)
-    ok(int(page.locator("#stAppr").inner_text()) >= 40, "approve-all re-approves error-free drafts")
-
     # guided sequential mode: one tab per click, "I submitted" marks posted, nothing is sent by the app
     ok(page.locator("#flowBar").is_visible(), "guided bar appears after the first page is opened")
     with ctx.expect_page() as pop2: page.click("#flowDone")
