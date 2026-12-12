@@ -53,3 +53,10 @@ Lucide ikonları `node scripts/build_icons.mjs` ile üretilir (`npm i --no-save 
 - Keşif sonucu, seeds ve kaynak erişimine bağlıdır; boş sonuç gerçekten boş demektir, sahte veri gösterilmez.
 
 Lisans: MIT. Simgeler: [Lucide](https://lucide.dev) (ISC).
+
+## Otomasyon (V6.7)
+
+- **Taslaklar otomatik hazırlanır:** yeni bulunan her uygun sayfa için tarayıcıda yerel taslak oluşur (kutu işaretli gelir; kapatabilirsin). Taslaklar **onay bekler**, silinen taslak tekrar oluşmaz.
+- **Hatasız tümünü onayla:** kalite kontrolünden geçen tüm taslakları tek onayla işaretler.
+- **Sıralı gönderim çubuğu:** "Sıradakini aç" ile sayfa açılır, yorum panoya kopyalanır; formu sen gönderince alttaki çubukta **Gönderdim → sonraki** tek tık yeter.
+- Yorumların üçüncü taraf sitelere **uygulama tarafından otomatik gönderilmesi yoktur**: GitHub Pages sunucusuz olduğundan teknik olarak mümkün değildir; ayrıca site sahiplerinin kuralları, CAPTCHA ve spam politikasıyla çelişir.

@@ -66,6 +66,7 @@
     <div class="toolbar">
       <label class="chk"><input type="checkbox" id="selAll"> <span data-i18n="select_all">Görünenlerin tümünü seç</span></label>
       <button type="button" id="genSel"><span data-icon="sparkles"></span><span data-i18n="gen_sel">Seçilenler için taslak üret</span></button>
+      <label class="chk"><input type="checkbox" id="autoDraft"> <span data-i18n="auto_draft">Yeni bulunan sayfalar için taslakları otomatik hazırla</span></label>
       <button type="button" id="genAll"><span data-icon="sparkles"></span><span data-i18n="gen_all">Tüm uygun adaylar için taslak hazırla</span></button>
     </div>
     <p class="hint"><span class="ic" data-icon="info"></span><span data-i18n="local_hint"></span></p>
@@ -92,6 +93,8 @@
     </details>
     <div class="toolbar">
       <label class="chk"><input type="checkbox" id="qSelAll"> <span data-i18n="q_sel_all">Tümünü seç</span></label>
+      <label class="chk"><input type="checkbox" id="linkAll"> <span data-i18n="link_all">Tüm yorumların sonuna BoardBlog bağlantısı ekle</span></label>
+      <button type="button" id="approveAll"><span data-icon="check-check"></span><span data-i18n="approve_all">Hatasız tümünü onayla</span></button>
       <button type="button" id="approveSel"><span data-icon="list-checks"></span><span data-i18n="approve_sel">Seçilenleri onayla</span></button>
       <button type="button" id="openNext"><span data-icon="square-arrow-out-up-right"></span><span data-i18n="open_next">Sıradaki onaylıyı aç + kopyala</span></button>
       <button type="button" id="copyApproved"><span data-icon="clipboard-copy"></span><span data-i18n="copy_ok">Onaylıları kopyala</span></button>
@@ -104,6 +107,10 @@
 </main>
 <footer><p>© BoardBlog · GitHub Pages + GitHub Actions · MIT · Icons: <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a> (ISC)</p></footer>
 
+<div id="flowBar" class="flowbar" role="region" aria-labelledby="flowText" hidden>
+  <p id="flowText"></p>
+  <div class="actions"><button type="button" id="flowDone"><span data-icon="check-check"></span><span data-i18n="flow_done">Gönderdim → sonraki</span></button><button type="button" id="flowSkip"><span data-icon="chevron-down"></span><span data-i18n="flow_skip">Atla</span></button><button type="button" id="flowEnd"><span data-icon="x"></span><span data-i18n="flow_end">Bitir</span></button></div>
+</div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="confirm" aria-labelledby="confirmMsg"><p id="confirmMsg"></p><div class="actions"><button type="button" id="confirmOk"></button><button type="button" id="confirmCancel" data-i18n="abort">Vazgeç</button></div></dialog>
 <noscript><p class="note">Bu araç JavaScript gerektirir. / This tool requires JavaScript.</p></noscript>
