@@ -3,6 +3,7 @@ import { DICT, makeT } from "./i18n.js";
 import { loadQueue, saveQueue, loadPrefs, savePrefs, sanitizeQueue, MAX_ITEMS } from "./store.js";
 import { bestDraft, hasTemplates, setLink, hasLink, checkDraft, guessLang, goodHeading, LOCAL_LANGS } from "./draft.js";
 import { ic, mountIcons } from "./icons.js";
+import { buildBookmarklet, withPayload } from "./bookmarklet.js";
 
 const $ = id => document.getElementById(id);
 const PAGE = 30, QPAGE = 20, BATCH_MAX = 200;
@@ -74,7 +75,12 @@ function renderLangOptions() {
   $("lang").innerHTML = `<option value="">${esc(t("all_langs"))}</option>` + langs.map(c => `<option value="${esc(c)}">${esc(langName(c))}</option>`).join("");
   $("lang").value = langs.includes(cur) ? cur : "";
 }
+function renderNext() {
+  const pend = S.queue.filter(q => !q.approved).length, ready = S.queue.filter(q => q.approved && !q.posted).length;
+  $("nextStep").textContent = !S.queue.length ? t("next_empty") : ready ? t("next_ready", { n: ready }) : pend ? t("next_pending", { n: pend }) : t("next_done");
+}
 function renderStats() {
+  renderNext();
   $("stFound").textContent = S.rows.length; $("stQueue").textContent = S.queue.length; $("stAppr").textContent = S.queue.filter(q => q.approved).length;
   $("stLast").textContent = S.meta?.generated_at ? fmtDate(S.meta.generated_at) : t("none_yet");
 }
@@ -232,7 +238,7 @@ $("openNext").onclick = () => {
   S.opened.add(q.id);
   // Start the clipboard write inside the click (before the new tab can steal focus), then open exactly one site.
   const copied = navigator.clipboard?.writeText ? navigator.clipboard.writeText(q.draft).then(() => true, () => false) : Promise.resolve(false);
-  window.open(q.url, "_blank", "noopener,noreferrer");
+  window.open(withPayload(q.url, q.draft), "_blank", "noopener,noreferrer");   // comment travels in the #fragment: never sent to the server
   const left = todo.filter(x => !S.opened.has(x.id)).length;
   copied.then(ok => toast(ok ? t("t_next", { n: left }) : t("t_copy_fail")));
 };
@@ -272,9 +278,20 @@ $("addBtn").onclick = () => {
   toast(t("t_add_done", { n, bad, dup }));
 };
 
+/* form-fill helper: name/e-mail live only in this browser (localStorage) and inside the user's own bookmark */
+const bmMsgs = () => ({ done: t("bm_done"), nobox: t("bm_nobox"), empty: t("bm_empty"), noclip: t("bm_noclip") });
+const bmCode = () => buildBookmarklet($("bmName").value.trim().slice(0, 60), $("bmEmail").validity.valid ? $("bmEmail").value.trim() : "", bmMsgs());
+function renderBookmarklet() { $("bmLink").setAttribute("href", bmCode()); }
+$("bmName").value = prefs.bmName ?? "BoardBlog"; $("bmEmail").value = prefs.bmEmail ?? "";
+["bmName", "bmEmail"].forEach(id => $(id).addEventListener("input", () => { prefs.bmName = $("bmName").value; prefs.bmEmail = $("bmEmail").value; savePrefs(prefs); renderBookmarklet(); }));
+$("bmLink").addEventListener("click", e => { e.preventDefault(); toast(t("bm_drag")); });   // the CSP blocks javascript: here on purpose; it works as a bookmark
+$("bmCopy").onclick = () => copyText(bmCode()).then(() => toast(t("bm_copied")));
+renderBookmarklet();
+
 /* interface language */
 $("uiLang").innerHTML = Object.keys(DICT).map(k => `<option value="${k}">${esc(langName(k))}</option>`).join("");
 $("uiLang").onchange = e => {
+  queueMicrotask(renderBookmarklet);
   $("addLang").options[0].textContent = (DICT[e.target.value] || DICT.en).add_auto; prefs.ui = e.target.value; savePrefs(prefs); applyI18n(); renderLangOptions(); renderResults(); renderQueue(); renderScan(); renderStats(); };
 
 /* ───────── data ───────── */
