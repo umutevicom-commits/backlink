@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { esc, safeUrl } from "../assets/js/util.js";
 import { sanitizeItem, sanitizeQueue } from "../assets/js/store.js";
+import { buildBookmarklet, encodePayload, withPayload } from "../assets/js/bookmarklet.js";
 import { guessLang, LOCAL_LANGS, localDraft, bestDraft, pickTopic, goodHeading, setLink, hasLink, checkDraft, similarity, linkLine } from "../assets/js/draft.js";
 import { ICONS, ic } from "../assets/js/icons.js";
 import { DICT } from "../assets/js/i18n.js";
@@ -129,4 +130,15 @@ test("guessLang detects scripts and Turkish letters", () => {
 test("sanitizeItem keeps manual source and topic only", () => {
   const r = sanitizeQueue([{ id: "m1", url: "https://a.com/p", draft: "d", source: "manual", topic: "T" }, { id: "m2", url: "https://a.com/q", draft: "d", source: "evil" }]);
   assert.deepEqual([r[0].source, r[0].topic, r[1].source], ["manual", "T", "local"]);
+});
+
+test("bookmarklet: valid JS, escapes hostile input, payload round-trips (incl. non-Latin)", () => {
+  const code = buildBookmarklet('Bo"ard</script>', "a@b.c", { done: "d", nobox: "n", empty: "e", noclip: "c" });
+  assert.ok(code.startsWith("javascript:")); const src = decodeURIComponent(code.slice(11));
+  assert.doesNotThrow(() => new Function(src)); assert.ok(!src.includes("</script>"));
+  for (const txt of ["Hello “world”", "为什么性能很重要 😀", "Önbellek başlıkları"]) {
+    const back = new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(encodePayload(txt))), c => c.charCodeAt(0)));
+    assert.equal(back, txt);
+  }
+  assert.match(withPayload("https://a.example/p?x=1#old", "hi"), /^https:\/\/a\.example\/p\?x=1#bbc=/);
 });
