@@ -90,6 +90,9 @@ input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;paddi
 .center{text-align:center}
 .filebtn{position:relative}
 .filebtn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.filebtn:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.flowbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 4vw;background:var(--bg2);border-top:2px solid var(--gold)}
+.flowbar p{margin:0;font-weight:600;font-size:.92rem;flex:1 1 320px;overflow-wrap:anywhere}.flowbar .actions{margin:0}
+body.flow{padding-bottom:96px}body.flow .toast{bottom:104px}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(92vw,560px);background:#102034;color:#fff;border:1px solid #e8bd67;border-radius:10px;padding:10px 16px;font-weight:600;z-index:30}
 .toast:empty{background:transparent;border-color:transparent;padding:0}
 dialog{background:var(--bg2);color:var(--text);border:1px solid var(--gold);border-radius:12px;max-width:min(92vw,460px);padding:20px}dialog::backdrop{background:#000a}
