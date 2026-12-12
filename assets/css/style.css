@@ -33,6 +33,15 @@ section{margin-bottom:44px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 0}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
 .stats dt{color:var(--muted);font-size:.85rem}.stats dd{margin:2px 0 0;font-size:1.6rem;font-weight:800}.stats dd.small{font-size:.95rem;font-weight:600;padding-top:8px}
+.howto{margin-top:22px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 16px}
+.howto h2{font-size:1.05rem;margin-bottom:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.steps li{display:flex;gap:10px;align-items:flex-start;min-width:0;color:var(--muted);font-size:.88rem}
+.steps li>[data-icon]{color:var(--gold);margin-top:2px;width:1.3em;height:1.3em}
+.steps b{display:block;color:var(--text)}
+.next{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent);border-radius:0 8px 8px 0;font-weight:600;font-size:.92rem}
+#helperBody{padding:10px 0 14px;font-size:.92rem;color:var(--muted)}#helperBody p{margin:6px 0}
+.filters.helper-fields{grid-template-columns:1fr 1fr;align-items:start}
 .scan{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 14px}
 .scan summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;list-style:none}
 .scan summary::-webkit-details-marker{display:none}
@@ -87,7 +96,8 @@ dialog{background:var(--bg2);color:var(--text);border:1px solid var(--gold);bord
 footer{border-top:1px solid var(--line);padding:22px 4vw 34px;color:var(--muted);font-size:.85rem;text-align:center}
 footer a{color:var(--blue)}
 @media(max-width:760px){
-  .stats{grid-template-columns:repeat(2,1fr)}
+  .filters.helper-fields{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}
   .filters{grid-template-columns:1fr 1fr}.filters .search-box{grid-column:1/-1}
   .ctop{flex-wrap:wrap}.qmeta{align-items:flex-start;text-align:left;width:100%;max-width:none}.warns{align-items:flex-start}
   .toolbar>button,.toolbar>.btn,.actions>button,.actions>.btn{flex:1 1 150px;justify-content:center;text-align:center}
