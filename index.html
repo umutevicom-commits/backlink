@@ -13,15 +13,15 @@
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<a class="skip" href="#results" data-i18n="sec_disc">Bulunan bloglar</a>
+<a class="skip" href="#main" data-i18n="skip">İçeriğe geç</a>
 <header class="top">
-  <a class="brand" href="./"><b aria-hidden="true">B</b><span>BoardBlog<small data-i18n="tagline">Yorum taslağı çalışma masası</small></span></a>
+  <a class="brand" href="./"><b aria-hidden="true"><span data-icon="message-square-text"></span></b><span class="brand-text">BoardBlog<small data-i18n="tagline">Yorum taslağı çalışma masası</small></span></a>
   <div class="top-actions">
-    <label class="sr" for="uiLang" data-i18n="ui_lang">Arayüz dili</label><select id="uiLang"></select>
-    <button type="button" id="refresh" data-i18n="refresh">Veriyi yenile</button>
+    <div class="field-ic"><span class="ic" data-icon="languages"></span><label class="sr" for="uiLang" data-i18n="ui_lang">Arayüz dili</label><select id="uiLang"></select></div>
+    <button type="button" id="refresh"><span data-icon="refresh-cw"></span><span data-i18n="refresh">Veriyi yenile</span></button>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section class="hero">
     <h1 data-i18n="h1">Blog yorumlarını hazırla, kontrol et, kendin yayınla.</h1>
     <p data-i18n="hero"></p>
@@ -31,42 +31,56 @@
       <div><dt data-i18n="st_approved">Onaylı</dt><dd id="stAppr">0</dd></div>
       <div><dt data-i18n="st_last">Son tarama</dt><dd id="stLast" class="small">—</dd></div>
     </dl>
+    <details class="scan" id="scan"><summary><span data-icon="scan-search"></span><span data-i18n="scan_title">Tarama özeti</span></summary><div id="scanBody"></div></details>
+  </section>
+
+  <section aria-labelledby="h-add">
+    <div class="sectiontop"><h2 id="h-add" data-i18n="add_title">Kendi bağlantılarını ekle</h2></div>
+    <p class="hint"><span class="ic" data-icon="info"></span><span data-i18n="add_help"></span></p>
+    <label class="sr" for="addUrls" data-i18n="add_title">Kendi bağlantılarını ekle</label>
+    <textarea id="addUrls" rows="4" spellcheck="false" autocomplete="off" dir="auto" data-i18n-ph="add_ph" placeholder="https://blog.example/yazi | Makale başlığı"></textarea>
+    <div class="toolbar">
+      <div class="field-ic"><span class="ic" data-icon="languages"></span><label class="sr" for="addLang" data-i18n="add_lang">Taslak dili</label><select id="addLang"></select></div>
+      <button type="button" id="addBtn"><span data-icon="plus"></span><span data-i18n="add_btn">Taslak oluştur ve kuyruğa ekle</span></button>
+    </div>
   </section>
 
   <section aria-labelledby="h-disc">
-    <div class="sectiontop"><h2 id="h-disc" data-i18n="sec_disc">Bulunan bloglar</h2><a class="ext" href="https://boardblog.net" target="_blank" rel="noopener noreferrer">boardblog.net</a></div>
+    <div class="sectiontop"><h2 id="h-disc" data-i18n="sec_disc">Bulunan bloglar</h2><a class="ext" href="https://boardblog.net" target="_blank" rel="noopener noreferrer"><span>boardblog.net</span><span data-icon="external-link"></span></a></div>
     <div class="filters">
-      <input id="search" type="search" data-i18n-ph="search" data-i18n-aria="search" placeholder="Blog veya konu ara" autocomplete="off">
-      <select id="lang" data-i18n-aria="all_langs" aria-label="Dil"></select>
+      <div class="field-ic search-box"><span class="ic" data-icon="search"></span><input id="search" type="search" data-i18n-ph="search" data-i18n-aria="search" placeholder="Blog veya konu ara" autocomplete="off"></div>
+      <div class="field-ic"><span class="ic" data-icon="globe"></span><select id="lang" data-i18n-aria="all_langs" aria-label="Dil"></select></div>
       <select id="sort" data-i18n-aria="sort" aria-label="Sort"><option value="score" data-i18n="sort_score">En uygun</option><option value="newest" data-i18n="sort_new">En yeni</option><option value="az" data-i18n="sort_az">A–Z</option></select>
       <label class="chk"><input type="checkbox" id="nocaptcha"> <span data-i18n="only_nocaptcha">Yalnızca CAPTCHA'sız</span></label>
     </div>
     <div class="toolbar">
       <label class="chk"><input type="checkbox" id="selAll"> <span data-i18n="select_all">Görünenlerin tümünü seç</span></label>
-      <button type="button" id="genSel" data-i18n="gen_sel">Seçilenler için taslak üret</button>
-      <button type="button" id="genAll" data-i18n="gen_all">Tüm uygun adaylar için taslak hazırla</button>
+      <button type="button" id="genSel"><span data-icon="sparkles"></span><span data-i18n="gen_sel">Seçilenler için taslak üret</span></button>
+      <button type="button" id="genAll"><span data-icon="sparkles"></span><span data-i18n="gen_all">Tüm uygun adaylar için taslak hazırla</span></button>
     </div>
-    <p class="hint" data-i18n="local_hint"></p>
-    <div id="results" class="grid" aria-live="polite"></div>
-    <p class="center"><button type="button" id="more" hidden data-i18n="more">Daha fazla göster</button></p>
+    <p class="hint"><span class="ic" data-icon="info"></span><span data-i18n="local_hint"></span></p>
+    <div id="results" class="grid"></div>
+    <p class="count" id="resCount" role="status"></p>
+    <p class="center"><button type="button" id="more" hidden><span data-icon="chevron-down"></span><span data-i18n="more">Daha fazla göster</span></button></p>
   </section>
 
   <section aria-labelledby="h-q">
     <div class="sectiontop"><h2 id="h-q" data-i18n="sec_queue">Onay kuyruğu</h2></div>
-    <p class="note" data-i18n="q_note"></p>
-    <p class="hint" data-i18n="link_hint"></p>
+    <p class="note"><span class="ic" data-icon="shield-check"></span><span data-i18n="q_note"></span></p>
+    <p class="hint"><span class="ic" data-icon="link-2-off"></span><span data-i18n="link_hint"></span></p>
     <div class="toolbar">
       <label class="chk"><input type="checkbox" id="qSelAll"> <span data-i18n="q_sel_all">Tümünü seç</span></label>
-      <button type="button" id="approveSel" data-i18n="approve_sel">Seçilenleri onayla</button>
-      <button type="button" id="openNext" data-i18n="open_next">Sıradaki onaylıyı aç + kopyala</button>
-      <button type="button" id="copyApproved" data-i18n="copy_ok">Onaylıları kopyala</button>
-      <button type="button" id="exportQueue" data-i18n="export">JSON yedeği indir</button>
-      <label class="btn filebtn"><span data-i18n="import">Yedek yükle</span><input type="file" id="importQueue" accept="application/json,.json"></label>
+      <button type="button" id="approveSel"><span data-icon="list-checks"></span><span data-i18n="approve_sel">Seçilenleri onayla</span></button>
+      <button type="button" id="openNext"><span data-icon="square-arrow-out-up-right"></span><span data-i18n="open_next">Sıradaki onaylıyı aç + kopyala</span></button>
+      <button type="button" id="copyApproved"><span data-icon="clipboard-copy"></span><span data-i18n="copy_ok">Onaylıları kopyala</span></button>
+      <button type="button" id="exportQueue"><span data-icon="download"></span><span data-i18n="export">JSON yedeği indir</span></button>
+      <label class="btn filebtn"><span data-icon="upload"></span><span data-i18n="import">Yedek yükle</span><input type="file" id="importQueue" accept="application/json,.json"></label>
     </div>
     <div id="queueList" class="grid"></div>
+    <p class="center"><button type="button" id="qMore" hidden><span data-icon="chevron-down"></span><span data-i18n="q_more">Daha fazla taslak göster</span></button></p>
   </section>
 </main>
-<footer><p>© BoardBlog · GitHub Pages + GitHub Actions · MIT</p></footer>
+<footer><p>© BoardBlog · GitHub Pages + GitHub Actions · MIT · Icons: <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">Lucide</a> (ISC)</p></footer>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <dialog id="confirm" aria-labelledby="confirmMsg"><p id="confirmMsg"></p><div class="actions"><button type="button" id="confirmOk"></button><button type="button" id="confirmCancel" data-i18n="abort">Vazgeç</button></div></dialog>

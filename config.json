@@ -1,6 +1,10 @@
 {
  "target_url": "https://boardblog.net",
- "use_bing": true,
+ "use_wpcom": true,
+ "wpcom_per_tag": 20,
+ "use_marginalia": false,
+ "marginalia_max_queries": 3,
+ "use_bing": false,
  "max_candidates": 120,
  "max_inspect": 40,
  "max_per_domain": 2,
@@ -38,6 +42,11 @@
   {
    "lang": "tr",
    "mkt": "tr-TR",
+   "wpcom_tags": [
+    "teknoloji",
+    "web-tasarım",
+    "blog"
+   ],
    "queries": [
     "teknoloji blog \"Yorum Gönder\"",
     "teknoloji blog \"Yorum yap\"",
@@ -54,6 +63,11 @@
   {
    "lang": "en",
    "mkt": "en-US",
+   "wpcom_tags": [
+    "technology",
+    "web-development",
+    "blogging"
+   ],
    "queries": [
     "technology blog \"Leave a Reply\"",
     "technology blog \"Post a Comment\"",
@@ -67,6 +81,10 @@
   {
    "lang": "zh",
    "mkt": "zh-CN",
+   "wpcom_tags": [
+    "科技",
+    "网站建设"
+   ],
    "queries": [
     "科技 blog \"发表评论\"",
     "科技 blog \"发表回复\"",
@@ -77,6 +95,10 @@
   {
    "lang": "es",
    "mkt": "es-ES",
+   "wpcom_tags": [
+    "tecnología",
+    "diseño-web"
+   ],
    "queries": [
     "tecnología blog \"Deja un comentario\"",
     "tecnología blog \"Publicar un comentario\"",
@@ -87,6 +109,10 @@
   {
    "lang": "de",
    "mkt": "de-DE",
+   "wpcom_tags": [
+    "technik",
+    "webentwicklung"
+   ],
    "queries": [
     "Technik blog \"Schreibe einen Kommentar\"",
     "Technik blog \"Kommentar schreiben\"",
@@ -97,6 +123,10 @@
   {
    "lang": "fr",
    "mkt": "fr-FR",
+   "wpcom_tags": [
+    "technologie",
+    "développement-web"
+   ],
    "queries": [
     "technologie blog \"Laisser un commentaire\"",
     "développement web blog \"Laisser un commentaire\""
@@ -105,6 +135,10 @@
   {
    "lang": "pt",
    "mkt": "pt-BR",
+   "wpcom_tags": [
+    "tecnologia",
+    "desenvolvimento-web"
+   ],
    "queries": [
     "tecnologia blog \"Deixe um comentário\"",
     "tecnologia blog \"Postar um comentário\"",
@@ -115,6 +149,9 @@
   {
    "lang": "ru",
    "mkt": "ru-RU",
+   "wpcom_tags": [
+    "технологии"
+   ],
    "queries": [
     "технологии blog \"Оставить комментарий\"",
     "веб разработка blog \"Оставить комментарий\""
@@ -123,6 +160,10 @@
   {
    "lang": "ja",
    "mkt": "ja-JP",
+   "wpcom_tags": [
+    "テクノロジー",
+    "ウェブ制作"
+   ],
    "queries": [
     "テクノロジー blog \"コメントする\"",
     "テクノロジー blog \"コメントを残す\"",
@@ -133,6 +174,10 @@
   {
    "lang": "id",
    "mkt": "id-ID",
+   "wpcom_tags": [
+    "teknologi",
+    "desain-web"
+   ],
    "queries": [
     "teknologi blog \"Tinggalkan Balasan\"",
     "teknologi blog \"Kirim Komentar\"",

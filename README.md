@@ -1,41 +1,49 @@
-# BoardBlog Comment Workspace (V6)
+# BoardBlog Comment Workspace (V6.1)
 
-GitHub Pages + GitHub Actions ile çalışan, **sunucusuz ve ücretsiz** bir yorum taslağı çalışma masası.
+Yalnızca **GitHub Pages + GitHub Actions** üzerinde çalışan, sunucusuz ve ücretsiz bir yorum **taslağı** çalışma masası.
+Robots.txt'e uyan, yorumu açık ve girişsiz blog yazılarını bulur; makalenin kendi başlıklarından, makale dilinde kısa taslaklar hazırlar.
+**Hiçbir şey otomatik gönderilmez.** Her taslağı sen okur, düzenler, onaylar ve kaynak sitede kendin yayınlarsın. CAPTCHA/anti-spam aşılmaz.
 
-- **Keşif (Actions, Python, yalnızca standart kütüphane):** herkese açık blog yazılarını bulur; `robots.txt`'i RFC 9309'a göre uygular; yalnızca **yerel, açık, girişsiz yorum formu** olan sayfaları tutar. Diğerleri (robots engeli, kapalı yorum, giriş zorunlu, Disqus/Facebook gibi üçüncü taraf eklenti, ince içerik) **otomatik elenir**. Dil makale metninden algılanır. Yerel şablon dilleri: tr, en, zh, es, de, fr, pt, ru, ja, id (diğer dillerde İngilizce taslak + uyarı).
-- **Taslak:** yalnızca **yerel şablon** (API ve anahtar yok): makalenin gerçek bir başlığına atıf yapan, makale diliyle kısa yorum. "Tüm uygun adaylar için taslak hazırla" tek tuşla hepsini üretir.
-- **Onay:** "Seçilenleri onayla" toplu çalışır (onay penceresiyle). **Gönderim otomatik değildir:** "Sıradaki onaylıyı aç + kopyala" her tıklamada tek siteyi açar ve yorumu panoya koyar; sen yapıştırıp gönderir, "Yayınlandı" işaretlersin.
-- **BoardBlog bağlantısı (`https://boardblog.net`):** her taslakta isteğe bağlı onay kutusu; **varsayılan kapalı**; site bağlantıyı yasaklıyorsa devre dışı.
-- **Yapmaz:** CAPTCHA/spam filtresi aşma, otomatik gönderim, giriş gerektiren alanlara erişme.
+## Hemen kullanım (tarama gerektirmez)
+Sayfanın üstündeki **"Kendi bağlantılarını ekle"** alanına her satıra `https://blog.example/yazi | yazıdaki gerçek bir başlık` yaz → makale dilinde taslak oluşur ve onay kuyruğuna düşer. Bu sayfalar otomatik denetlenmediği için onaylarken yorumların açık/girişsiz/politikaya uygun olduğunu kendin doğruladığını onaylarsın. "Sıradaki onaylıyı aç + kopyala" yorumu panoya alır ve kaynağı açar; yapıştırıp göndermek sende. Uygulama hiçbir siteye kendisi yorum **göndermez** (bilinçli güvenlik kararı).
 
 ## Kurulum
-1. Dosyaları (`.github` ve `.nojekyll` dahil) deponun `main` dalının köküne yükle.
-2. **Settings → Pages → Source: GitHub Actions**.
-3. **Actions → Discover and deploy → Run workflow**. İlk tarama bitince site dolar. Her gün 07:23 UTC'de ve her push'ta yeniden çalışır; önceki sonuçlar yayınlanmış siteden alınıp birleştirilir (depoya commit yazılmaz, `contents: read` yeterlidir).
+1. Repoyu GitHub'a yükle → *Settings → Pages → Source: GitHub Actions*.
+2. *Actions → Discover and deploy → Run workflow* (ilk tarama; istersen "urls" kutusuna denetlenecek blog/yazı bağlantılarını yaz). Sonra her gün 07:23 UTC'de otomatik çalışır.
+3. `seeds.txt` içine yorum yapabileceğin blogları ekle (en güvenilir kaynak). Boş bırakılabilir.
+4. Not: 60 gün depo etkinliği olmazsa GitHub zamanlanmış iş akışını durdurur; *Run workflow* ile yeniden başlat.
+Push'lar siteyi yeniden dağıtır ama **tarama yapmaz**; önceki veri korunur (keşif çökerse de).
 
-## Kaynaklar (hepsi ücretsiz)
-| Kaynak | Not |
+## Keşif kaynakları (dürüst durum, Aralık 2026)
+| Kaynak | Durum |
 |---|---|
-| `seeds.txt` | **Anahtarsız, en güvenilir.** Blog ana sayfası verirsen herkese açık feed'inden son yazılar alınır. |
-| Bing RSS | Resmî olmayan uç nokta. Çalışma zamanında `bing.com/robots.txt` kontrol edilir; izin yoksa atlanır. `config.json → use_bing:false` ile kapatılır. |
-| Brave Search API | İsteğe bağlı. Repo **Secret**'ı `BRAVE_API_KEY` tanımlarsan kullanılır (kod/Pages'e girmez). |
+| `seeds.txt` (Blogger/WordPress/özel alan adı; feed otomatik bulunur) | Anahtarsız, **ana yol** |
+| WordPress.com Reader API (etiketlerle, `comments_open` bilgisi gelir) | Anahtarsız, varsayılan açık. Canlı olarak bu ortamda test edilemedi; hata olursa "Tarama özeti"nde görünür |
+| Marginalia (bağımsız küçük web dizini) | `use_marginalia: true` ile. Paylaşılan `public` anahtar sınırlı; ücretsiz anahtarlar **ticari olmayan** kullanım içindir |
+| Bing RSS | Varsayılan **kapalı** (`use_bing`). Resmî API Ağustos 2025'te kapandı; sonuç sayfasını otomatik sorgulamak Microsoft koşullarına aykırı. Yalnızca bing.com/robots.txt izin verirse ve sen açarsan denenir |
+| Brave Search API | Ücretsiz katman kaldırıldı (ücretli, kredi kartı gerekir) → isteğe bağlı `BRAVE_API_KEY` secret'ı |
+| Google, Yandex, Yahoo, AOL, Windows/MSN, ChatGPT, Wikipedia | **Kullanılmıyor.** Yahoo/AOL/Windows/MSN aramaları zaten Bing altyapısıdır; Yandex Search API ücretlidir (~4 USD/1000 sorgu); Google'ın robots.txt'i /search'ü yasaklar ve koşulları bunu açıkça yasaklar. Bing Search API kapandı, Google Programmable Search JSON API 1 Ocak 2027'de kapanıyor, diğerlerinin sonuç sayfalarını taramak robots/ToS'a aykırı; Wikipedia blog/yorum kaynağı değil. Bunları "tarıyormuş gibi" göstermek sahtelik olurdu |
+
+Yapay zekâ API'si **yok**. Taslaklar tarayıcıda yerel şablon + makalenin gerçek başlığından üretilir (14 dil: ar, de, en, es, fr, id, it, ja, ko, nl, pt, ru, tr, zh). Şablon tabanlıdır, makaleyi "anlamaz"; göndermeden önce oku ve kendi sözlerinle düzenle. Kuyruktaki taslaklara benzemeyen varyant otomatik seçilir. ko/ar/it/nl şablonları ana dili konuşan biri tarafından gözden geçirilmelidir.
 
 ## API anahtarı
-Gerekmez. Hiçbir harici yapay zekâ servisine istek gitmez; sayfanın CSP'si de bunu engeller (`connect-src 'self'`).
+Anahtarlar yalnızca *Settings → Secrets → Actions* içine girilir (`BRAVE_API_KEY`, `MARGINALIA_API_KEY`); depoya ya da tarayıcı koduna asla yazılmaz. Anahtarsız da tam çalışır.
+
+## BoardBlog bağlantısı
+Varsayılan **kapalı**; taslak başına açılır, onaylarken sitenin yorum politikasını okuduğun ayrıca sorulur. Bağlantıyı yasaklayan siteler için devre dışıdır.
 
 ## Testler
 ```
-python -m unittest discover -s tests -p "test_*.py"   # keşif: robots, SSRF, dil, form algılama, uçtan uca (yerel sahte blog sunucusu)
-node --test tests/client.test.mjs                      # taslak, kalite denetimi, güvenlik, kuyruk temizleme
-python scripts/validate.py                             # şema, bağlantılar, i18n eşitliği, CSP, gizli anahtar taraması, JS sözdizimi
-python tests/e2e_browser.py                            # isteğe bağlı: gerçek Chromium (pip install playwright)
+python3 -m unittest discover -s tests -p "test_*.py"   # 30 test: keşif, robots, SSRF, yönlendirme
+node --test tests/client.test.mjs                       # 17 test: taslak, kalite kapısı, depolama, ikonlar
+python3 scripts/validate.py                             # şema, bağlantılar, i18n, CSP, sır taraması, ikon adları
+python3 tests/e2e_browser.py                            # gerçek Chromium (pip install playwright): 51 kontrol, 390/768/1280px
 ```
-Actions bu ilk üçünü her çalıştırmada koşar.
+Lucide ikonları `node scripts/build_icons.mjs` ile üretilir (`npm i --no-save react react-dom react-icons`).
 
-## Bilinen sınırlar (dürüst liste)
-- Yerel mod şablon tabanlıdır; makaleyi "anlamaz", gerçek bir başlığa atıf yapar. Benzer taslaklar için uyarı verir. Kaliteli sonuç için yapay zekâ modu + elle düzenleme önerilir.
-- Tarayıcıdan başka sitelerin içeriği okunamaz (CORS); bu yüzden analiz Actions'ta yapılır, istemci hazır bağlamı kullanır.
-- "Giriş gerekmez" ve "bağlantı izinli" çıkarımları sayfa işaretlerine dayanır; kesin değildir. Yorum politikasını sen oku.
-- Çoğu blog yorum bağlantılarını `nofollow` yapar veya spam sayar; SEO değeri düşüktür. Önce değer katan yorum yaz.
-- Bing/Brave uçları ve GitHub Actions çalıştırması bu depoda **canlı test edilmedi** (geliştirme ortamında ağ yoktu).
-- Toplu otomatik gönderim bilerek yoktur: spam sayılır, CAPTCHA/Akismet'e takılır ve alan adını kara listeye sokar.
+## Bilinen sınırlar
+- Blogger yorum formu bir iframe'dedir; girişin gerekip gerekmediği dışarıdan anlaşılamaz (kartta uyarı çıkar).
+- Bir sitenin yorum politikasını otomatik okuyamayız; onay sizdedir.
+- Keşif sonucu, seeds ve kaynak erişimine bağlıdır; boş sonuç gerçekten boş demektir, sahte veri gösterilmez.
+
+Lisans: MIT. Simgeler: [Lucide](https://lucide.dev) (ISC).
