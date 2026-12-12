@@ -9,7 +9,7 @@ const $ = id => document.getElementById(id);
 const PAGE = 30, QPAGE = 20, BATCH_MAX = 200;
 const prefs = { ui: /^tr/i.test(navigator.language || "") ? "tr" : "en", ...loadPrefs() };
 if (!Object.hasOwn(DICT, prefs.ui)) prefs.ui = "en";
-const S = { rows: [], meta: null, queue: loadQueue(), target: "https://boardblog.net", shown: PAGE, qshown: QPAGE, sel: new Set(), qsel: new Set(), opened: new Set() };
+const S = { flow: null, rows: [], meta: null, queue: loadQueue(), target: "https://boardblog.net", shown: PAGE, qshown: QPAGE, sel: new Set(), qsel: new Set(), opened: new Set() };
 const t = makeT(() => prefs.ui);
 const byId = id => S.rows.find(r => r.id === id);
 const inQueue = id => S.queue.some(q => q.id === id);
@@ -103,7 +103,8 @@ function makeDraft(row, start = 0, skipId = row.id, avoid = []) {
 }
 function reportError(e) { toast(e.code === "no_topic" ? t("t_notopic") : t("t_err", { m: e.message })); }
 function newItem(row, d) {
-  return { id: row.id, url: row.url, title: row.title, lang: row.lang, topic: d.topic, draft: d.text, approved: false, posted: false, linkPolicy: row.inspection.link_policy, source: row.manual ? "manual" : "local", variant: d.variant + 1, created: new Date().toISOString() };
+  const lk = prefs.autoLink && row.inspection.link_policy !== "restricted";
+  return { id: row.id, url: row.url, title: row.title, lang: row.lang, topic: d.topic, draft: lk ? setLink(d.text, true, row.lang, S.target) : d.text, approved: false, posted: false, linkPolicy: row.inspection.link_policy, source: row.manual ? "manual" : "local", variant: d.variant + 1, created: new Date().toISOString() };
 }
 async function draftFor(ids, { confirm }) {
   const rows = ids.map(byId).filter(r => r && !inQueue(r.id)).slice(0, BATCH_MAX);
@@ -206,6 +207,19 @@ $("queueList").addEventListener("input", e => {
   q.draft = e.target.value; q.approved = q.posted = false;          // editing invalidates a previous approval
   syncCard(q); persistSoon();
 });
+/* one switch for every draft; sites that forbid links are skipped. Changing a draft resets its approval, so you re-check it. */
+function setLinkAll(on) {
+  let n = 0, skipped = 0;
+  for (const q of S.queue) {
+    if (q.linkPolicy === "restricted") { if (on) skipped++; continue; }
+    if (hasLink(q.draft, S.target) === on) continue;
+    q.draft = setLink(q.draft, on, q.lang, S.target); q.approved = q.posted = false; n++;
+  }
+  persist(); renderQueue();
+  toast(t(on ? "t_linked" : "t_unlinked", { n }) + (skipped ? " " + t("t_link_skip", { n: skipped }) : ""));
+}
+$("linkAll").onchange = e => { prefs.autoLink = e.target.checked; savePrefs(prefs); setLinkAll(e.target.checked); };
+$("linkAll").checked = !!prefs.autoLink;
 $("queueList").addEventListener("change", e => {
   const d = e.target.dataset;
   if (d.qsel) e.target.checked ? S.qsel.add(d.qsel) : S.qsel.delete(d.qsel);
@@ -230,18 +244,41 @@ $("qMore").onclick = () => { S.qshown += QPAGE; renderQueue(); };
 $("selAll").onchange = e => { filtered().slice(0, S.shown).forEach(x => (e.target.checked ? S.sel.add(x.id) : S.sel.delete(x.id))); renderResults(); };
 $("genSel").onclick = () => draftFor([...S.sel], { confirm: true });
 $("genAll").onclick = () => draftFor(filtered().map(x => x.id), { confirm: true });
-$("openNext").onclick = () => {
-  const todo = S.queue.filter(q => q.approved && !q.posted);
-  let q = todo.find(x => !S.opened.has(x.id));
-  if (!q) { S.opened.clear(); q = todo[0]; }          // everything was opened once already: start over
-  if (!q) return toast(t("t_next_none"));
-  S.opened.add(q.id);
+const todoList = () => S.queue.filter(q => q.approved && !q.posted);
+function renderFlow() {
+  const q = S.flow && S.queue.find(x => x.id === S.flow);
+  $("flowBar").hidden = !q; document.body.classList.toggle("flow", !!q);
+  if (q) $("flowText").textContent = t("flow_now", { host: hostOf(q.url), n: todoList().filter(x => !S.opened.has(x.id)).length });
+}
+function openItem(q) {
+  const todo = todoList();
+  S.opened.add(q.id); S.flow = q.id;
   // Start the clipboard write inside the click (before the new tab can steal focus), then open exactly one site.
   const copied = navigator.clipboard?.writeText ? navigator.clipboard.writeText(q.draft).then(() => true, () => false) : Promise.resolve(false);
   window.open(withPayload(q.url, q.draft), "_blank", "noopener,noreferrer");   // comment travels in the #fragment: never sent to the server
   const left = todo.filter(x => !S.opened.has(x.id)).length;
   copied.then(ok => toast(ok ? t("t_next", { n: left }) : t("t_copy_fail")));
+  renderFlow();
+}
+$("openNext").onclick = () => {
+  const todo = todoList();
+  let q = todo.find(x => !S.opened.has(x.id));
+  if (!q) { S.opened.clear(); q = todo[0]; }          // everything was opened once already: start over
+  if (!q) return toast(t("t_next_none"));
+  openItem(q);
 };
+/* guided queue: after YOU submitted on the site, one click marks it posted and opens the next approved page */
+function flowNext(markPosted) {
+  const cur = S.flow && S.queue.find(x => x.id === S.flow);
+  if (cur && markPosted) { cur.posted = true; persist(); syncCard(cur); }
+  const q = todoList().find(x => !S.opened.has(x.id));
+  if (!q) { S.flow = null; renderFlow(); return toast(t("t_flow_finished")); }
+  openItem(q);
+}
+$("flowDone").onclick = () => flowNext(true);
+$("flowSkip").onclick = () => flowNext(false);
+$("flowEnd").onclick = () => { S.flow = null; renderFlow(); };
+$("approveAll").onclick = () => approveMany(S.queue.filter(q => !q.approved).map(q => q.id));
 $("refresh").onclick = () => load(true);
 $("qSelAll").onchange = e => { S.queue.forEach(q => (e.target.checked ? S.qsel.add(q.id) : S.qsel.delete(q.id))); renderQueue(); };
 $("approveSel").onclick = () => approveMany([...S.qsel]);
@@ -288,15 +325,32 @@ $("bmLink").addEventListener("click", e => { e.preventDefault(); toast(t("bm_dra
 $("bmCopy").onclick = () => copyText(bmCode()).then(() => toast(t("bm_copied")));
 renderBookmarklet();
 
+$("autoDraft").checked = prefs.autoDraft !== false;
+$("autoDraft").onchange = e => { prefs.autoDraft = e.target.checked; savePrefs(prefs); if (e.target.checked) autoDraftNew(); };
+
 /* interface language */
 $("uiLang").innerHTML = Object.keys(DICT).map(k => `<option value="${k}">${esc(langName(k))}</option>`).join("");
 $("uiLang").onchange = e => {
   queueMicrotask(renderBookmarklet);
-  $("addLang").options[0].textContent = (DICT[e.target.value] || DICT.en).add_auto; prefs.ui = e.target.value; savePrefs(prefs); applyI18n(); renderLangOptions(); renderResults(); renderQueue(); renderScan(); renderStats(); };
+  $("addLang").options[0].textContent = (DICT[e.target.value] || DICT.en).add_auto; prefs.ui = e.target.value; savePrefs(prefs); applyI18n(); renderLangOptions(); renderResults(); renderQueue(); renderScan(); renderStats(); renderFlow(); };
 
 /* ───────── data ───────── */
 const validRow = x => x && typeof x.id === "string" && safeUrl(x.url) && typeof x.title === "string" && typeof x.score === "number" && typeof x.lang === "string"
   && x.inspection && typeof x.inspection === "object" && typeof x.inspection.checked_at === "string";
+/** Drafting is local and harmless (nothing leaves the browser), so new pages can be drafted automatically; every draft still waits for approval. */
+function autoDraftNew() {
+  if (prefs.autoDraft === false) return;
+  const done = new Set(prefs.autoDone || []);
+  const rows = S.rows.filter(r => !inQueue(r.id) && !done.has(r.id)).slice(0, 100);
+  let n = 0;
+  for (const row of rows) {
+    if (S.queue.length >= MAX_ITEMS) break;
+    done.add(row.id);                                   // a draft the user deletes is never recreated
+    try { S.queue.unshift(newItem(row, makeDraft(row))); n++; } catch { /* no usable heading: skipped */ }
+  }
+  prefs.autoDone = [...done].slice(-3000); savePrefs(prefs);
+  if (n) { persist(); renderQueue(); renderResults(); toast(t("t_auto", { n })); }
+}
 async function load(manual = false) {
   try {
     const r = await fetch("data/opportunities.json", { cache: "no-cache" });
@@ -310,7 +364,7 @@ async function load(manual = false) {
       row._h = `${row.title} ${row.domain} ${row.snippet}`.toLowerCase();
       return row;
     });
-    S.shown = PAGE; renderLangOptions(); renderResults(); renderStats(); renderScan();
+    S.shown = PAGE; renderLangOptions(); renderResults(); renderStats(); renderScan(); autoDraftNew();
     if (manual) toast(t("t_refreshed"));
   } catch { $("results").innerHTML = `<div class="empty">${ic("triangle-alert")}<p>${esc(t("load_err"))}</p></div>`; renderScan(); }
 }
