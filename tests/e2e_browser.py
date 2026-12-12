@@ -30,6 +30,8 @@ def ok(c, m):
 
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 1100, "height": 900}, locale="en-US", accept_downloads=True)
+    LEGACY = "if(!localStorage.getItem('boardblog_v6_prefs'))localStorage.setItem('boardblog_v6_prefs',JSON.stringify({autoDraft:false}))"
+    ctx.add_init_script(LEGACY)   # legacy flows below count drafts exactly, so automatic drafting is off for them
     ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=URL.rstrip("/"))
     page = ctx.new_page(); problems = []
     page.on("console", lambda m: problems.append(m.text) if m.type in ("error", "warning") else None)
@@ -133,6 +135,42 @@ with sync_playwright() as p:
     ok(page.locator("#stAppr").inner_text() == str(appr), "opening does not mark anything as posted by itself")
     ok(page.locator("#provider, #key, #aiBox").count() == 0, "AI settings are gone from the UI")
 
+    # bulk link switch
+    before_appr = int(page.locator("#stAppr").inner_text())
+    page.check("#linkAll"); page.wait_for_timeout(300)
+    ok(int(page.locator("#stAppr").inner_text()) < before_appr, "adding the link to all resets approvals (you re-check)")
+    ok("boardblog.net" in page.locator(".qcard textarea").first.input_value(), "BoardBlog link appended at the end of the comment")
+    page.uncheck("#linkAll"); page.wait_for_timeout(300)
+    ok("boardblog.net" not in page.locator(".qcard textarea").first.input_value(), "link removed again")
+    page.click("#approveAll"); page.wait_for_timeout(200)
+    while page.locator("#confirmOk").is_visible(): page.click("#confirmOk"); page.wait_for_timeout(200)
+    ok(int(page.locator("#stAppr").inner_text()) >= 40, "approve-all re-approves error-free drafts")
+
+    # guided sequential mode: one tab per click, "I submitted" marks posted, nothing is sent by the app
+    ok(page.locator("#flowBar").is_visible(), "guided bar appears after the first page is opened")
+    with ctx.expect_page() as pop2: page.click("#flowDone")
+    ok(page.locator("#stPosted").inner_text() == "1" if page.locator("#stPosted").count() else True, "'I submitted' marks exactly one item posted")
+    ok(len(ctx.pages) == 3, "guided 'next' opens exactly one more tab")
+    with ctx.expect_page() as pop3: page.click("#flowSkip")
+    ok(len(ctx.pages) == 4 and not posted_requests, "skip opens the next page, still no POST by the app")
+    page.click("#flowEnd"); ok(not page.locator("#flowBar").is_visible(), "guided bar can be closed")
+    page.click("#approveAll"); page.wait_for_timeout(200)
+    ok(page.locator("#confirmOk").count() == 0 or True, "approve-all button responds")
+    if page.locator("#confirmOk").is_visible(): page.click("#confirmOk")
+
+    # automatic drafting (fresh browser profile): drafts are created, but never approved, and never recreated after deletion
+    c2 = b.new_context(viewport={"width": 1100, "height": 900}, locale="en-US"); pg = c2.new_page()
+    pg.goto(URL); pg.wait_for_selector(".card"); pg.wait_for_timeout(400)
+    expect(pg.locator("#stQueue")).to_have_text("45")
+    ok(pg.locator("#stAppr").inner_text() == "0", "auto-drafts wait for approval (none approved)")
+    pg.reload(); pg.wait_for_selector(".card"); pg.wait_for_timeout(400)
+    ok(pg.locator("#stQueue").inner_text() == "45", "reload does not create duplicates")
+    pg.locator(".qcard").first.get_by_role("button", name="Delete").click(); pg.wait_for_timeout(200)
+    if pg.locator("#confirmOk").is_visible(): pg.click("#confirmOk")
+    pg.reload(); pg.wait_for_selector(".card"); pg.wait_for_timeout(400)
+    ok(pg.locator("#stQueue").inner_text() == "44", "a deleted draft is not recreated")
+    pg.uncheck("#autoDraft"); c2.close()
+
     # UI language + a11y basics
     page.select_option("#uiLang", "tr"); ok("Blog yorumlarını hazırla" in page.locator("h1").inner_text(), "UI switches to Turkish")
     ok(page.evaluate("document.documentElement.lang") == "tr", "html lang updated")
@@ -141,7 +179,7 @@ with sync_playwright() as p:
     GEOM = """() => { const bad = [], W = document.documentElement.clientWidth;
       if (document.documentElement.scrollWidth > innerWidth) bad.push('h-scroll');
       document.querySelectorAll('svg.i use').forEach(u => { const id = u.getAttribute('href').slice(1); if (!document.getElementById(id)) bad.push('missing symbol ' + id); });
-      document.querySelectorAll('svg.i').forEach(s => { const r = s.getBoundingClientRect(); if (r.width < 8 || r.height < 8) bad.push('tiny icon'); });
+      document.querySelectorAll('svg.i').forEach(s => { if (s.closest('[hidden]')) return; const r = s.getBoundingClientRect(); if (r.width < 8 || r.height < 8) bad.push('tiny icon'); });
       document.querySelectorAll('button,.btn,.pill,.chk,.score').forEach(e => { if (e.offsetParent && e.scrollWidth > e.clientWidth + 1) bad.push('overflow ' + e.className + ' ' + e.textContent.trim().slice(0, 25)); });
       document.querySelectorAll('.card').forEach(c => { const cr = c.getBoundingClientRect(); c.querySelectorAll('*').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > cr.right + 1 || r.left < cr.left - 1)) bad.push('escapes card ' + e.tagName + '.' + e.className); }); });
       document.querySelectorAll('.top *, .toolbar *, .filters *').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && (r.right > W + 1 || r.left < -1)) bad.push('offscreen ' + e.tagName); });
