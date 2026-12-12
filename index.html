@@ -31,6 +31,16 @@
       <div><dt data-i18n="st_approved">Onaylı</dt><dd id="stAppr">0</dd></div>
       <div><dt data-i18n="st_last">Son tarama</dt><dd id="stLast" class="small">—</dd></div>
     </dl>
+    <div class="howto" aria-labelledby="h-how">
+      <h2 id="h-how" data-i18n="how_title">Nasıl kullanılır?</h2>
+      <ol class="steps">
+        <li><span data-icon="search"></span><div><b data-i18n="how1_t"></b><span data-i18n="how1_d"></span></div></li>
+        <li><span data-icon="sparkles"></span><div><b data-i18n="how2_t"></b><span data-i18n="how2_d"></span></div></li>
+        <li><span data-icon="check"></span><div><b data-i18n="how3_t"></b><span data-i18n="how3_d"></span></div></li>
+        <li><span data-icon="square-arrow-out-up-right"></span><div><b data-i18n="how4_t"></b><span data-i18n="how4_d"></span></div></li>
+      </ol>
+      <p class="next" id="nextStep" role="status"></p>
+    </div>
     <details class="scan" id="scan"><summary><span data-icon="scan-search"></span><span data-i18n="scan_title">Tarama özeti</span></summary><div id="scanBody"></div></details>
   </section>
 
@@ -68,6 +78,18 @@
     <div class="sectiontop"><h2 id="h-q" data-i18n="sec_queue">Onay kuyruğu</h2></div>
     <p class="note"><span class="ic" data-icon="shield-check"></span><span data-i18n="q_note"></span></p>
     <p class="hint"><span class="ic" data-icon="link-2-off"></span><span data-i18n="link_hint"></span></p>
+    <details class="scan" id="helper">
+      <summary><span data-icon="clipboard-copy"></span><span data-i18n="bm_title">Form doldurma yardımcısı</span></summary>
+      <div id="helperBody">
+        <p data-i18n="bm_help"></p>
+        <div class="filters helper-fields">
+          <div><label for="bmName" data-i18n="bm_name">Ad</label><input id="bmName" type="text" maxlength="60" autocomplete="off"></div>
+          <div><label for="bmEmail" data-i18n="bm_email">E-posta (yalnızca bu tarayıcıda kalır)</label><input id="bmEmail" type="email" maxlength="120" autocomplete="off" inputmode="email"></div>
+        </div>
+        <div class="toolbar"><a class="btn" id="bmLink" href="#" draggable="true"><span data-icon="link"></span><span data-i18n="bm_link">BoardBlog Doldur</span></a><button type="button" id="bmCopy"><span data-icon="copy"></span><span data-i18n="bm_copy">Yer imi kodunu kopyala</span></button></div>
+        <p class="hint"><span class="ic" data-icon="info"></span><span data-i18n="bm_steps"></span></p>
+      </div>
+    </details>
     <div class="toolbar">
       <label class="chk"><input type="checkbox" id="qSelAll"> <span data-i18n="q_sel_all">Tümünü seç</span></label>
       <button type="button" id="approveSel"><span data-icon="list-checks"></span><span data-i18n="approve_sel">Seçilenleri onayla</span></button>

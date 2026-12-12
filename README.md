@@ -7,6 +7,9 @@ Robots.txt'e uyan, yorumu açık ve girişsiz blog yazılarını bulur; makaleni
 ## Hemen kullanım (tarama gerektirmez)
 Sayfanın üstündeki **"Kendi bağlantılarını ekle"** alanına her satıra `https://blog.example/yazi | yazıdaki gerçek bir başlık` yaz → makale dilinde taslak oluşur ve onay kuyruğuna düşer. Bu sayfalar otomatik denetlenmediği için onaylarken yorumların açık/girişsiz/politikaya uygun olduğunu kendin doğruladığını onaylarsın. "Sıradaki onaylıyı aç + kopyala" yorumu panoya alır ve kaynağı açar; yapıştırıp göndermek sende. Uygulama hiçbir siteye kendisi yorum **göndermez** (bilinçli güvenlik kararı).
 
+## Form doldurma yardımcısı (yer imi)
+Kuyruk bölümündeki **"Form doldurma yardımcısı"** açılır: adını ve e-postanı yaz (yalnızca senin tarayıcında kalır, depoya/sunucuya gitmez), "BoardBlog Doldur" düğmesini yer imleri çubuğuna sürükle. Sonra "Sıradaki onaylıyı aç + kopyala" ile siteyi aç ve yer imine tıkla: görünür Ad, E-posta ve yorum alanları dolar. **Göndermeyi, CAPTCHA'yı ve son kontrolü sen yaparsın**; gizli (honeypot) alanlara, web sitesi alanına ve CAPTCHA'ya dokunmaz. Blogger gibi iframe formlarında ve yer imlerini engelleyen (CSP) sitelerde çalışmaz; yorumu elle yapıştır.
+
 ## ÖNEMLİ: gizli `.github` klasörü
 Web arayüzünden sürükle-bırak yükleme `.github/` klasörünü atlayabilir; eski workflow kalırsa yeni dosyalarla uyumsuz çalışır. GitHub'da *Add file → Create new file* ile dosya adına `.github/workflows/pages.yml` yaz ve `GITHUB-WORKFLOW/pages.yml` içeriğini yapıştır (ya da `git push` ile yükle). Eski workflow artık dağıtımı engellemez, yalnızca uyarı verir.
 
@@ -38,7 +41,7 @@ Varsayılan **kapalı**; taslak başına açılır, onaylarken sitenin yorum pol
 ## Testler
 ```
 python3 -m unittest discover -s tests -p "test_*.py"   # 30 test: keşif, robots, SSRF, yönlendirme
-node --test tests/client.test.mjs                       # 17 test: taslak, kalite kapısı, depolama, ikonlar
+node --test tests/client.test.mjs                       # 18 test: taslak, kalite kapısı, depolama, ikonlar
 python3 scripts/validate.py                             # şema, bağlantılar, i18n, CSP, sır taraması, ikon adları
 python3 tests/e2e_browser.py                            # gerçek Chromium (pip install playwright): 51 kontrol, 390/768/1280px
 ```
