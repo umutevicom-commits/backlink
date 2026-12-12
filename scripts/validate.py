@@ -47,6 +47,19 @@ if shutil.which("node"):
         used |= {"w." + c for c in re.findall(r'code: "(\w+)", level', (R / "assets/js/draft.js").read_text())} | {"w.fallback_lang"}
         check(not (used - keys["en"]), f"i18n: undefined keys {used - keys['en']}")
 
+# 4b. icons: every icon name used in HTML/JS exists in the generated Lucide module; no inline style attributes in JS templates
+if shutil.which("node"):
+    out = subprocess.run(["node", "-e", "import('./assets/js/icons.js').then(m=>console.log(JSON.stringify(Object.keys(m.ICONS))))"], cwd=R, capture_output=True, text=True)
+    have = set(json.loads(out.stdout or "[]"))
+    check(bool(have), "icons: assets/js/icons.js failed to load")
+    used = set(re.findall(r'data-icon="([\w-]+)"', html)) | set(re.findall(r'\bic\("([\w-]+)"', js))
+    used |= {m for pair in re.findall(r'ic\([^)]*?\?\s*"([\w-]+)"\s*:\s*"([\w-]+)"', js) for m in pair}
+    check(not (used - have), f"icons: unknown Lucide icons {used - have}")
+check(not re.search(r"\bstyle=", js), "main.js: inline style attributes are blocked by the CSP")
+wf = (R / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+check("github.io/${{" not in wf and "base_url" in wf, "workflow: previous-data URL must come from configure-pages base_url")
+check("contents: write" not in wf, "workflow: contents must stay read-only")
+
 # 5. secrets / dangerous patterns anywhere in shipped files
 for f in list(R.glob("assets/**/*")) + [R / "index.html", R / "config.json"] + list(R.glob("data/*.json")):
     if f.is_file():

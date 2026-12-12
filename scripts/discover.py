@@ -1,34 +1,38 @@
 #!/usr/bin/env python3
-"""BoardBlog discovery V6 (standard library only).
+"""BoardBlog discovery V6.1 (standard library only).
 
-Finds public blog posts, honours robots.txt (RFC 9309), keeps only pages that show a native,
-open, login-free comment form and extracts a short context used to draft comments.
+Finds public blog posts, honours robots.txt (RFC 9309) on every request *and every redirect hop*, keeps only
+pages that show a native, open, login-free comment form and extracts a short context used to draft comments.
 It never submits anything to any site and never touches CAPTCHAs or anti-spam systems.
 """
 from __future__ import annotations
 
-import argparse, hashlib, html, ipaddress, json, os, re, socket, sys, tempfile, time
+import argparse, hashlib, html, http.client, ipaddress, json, os, re, socket, sys, tempfile, time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import NamedTuple
 from urllib.error import HTTPError
-from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.request import HTTPHandler, HTTPSHandler, ProxyHandler, HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 UA_TOKEN = "BoardBlogResearchBot"
-UA = f"{UA_TOKEN}/6.0 (+https://boardblog.net; polite research crawler; honours robots.txt)"
+UA = f"{UA_TOKEN}/6.1 (+https://boardblog.net; polite research crawler; honours robots.txt)"
 MAX_BYTES = 1_500_000
 ALLOW_PRIVATE = False  # only the test-suite flips this (local fixture server)
 TRACKING = re.compile(r"^(utm_|fbclid$|gclid$|msclkid$|mc_|igshid$|m$|spref$|ref$|share$)", re.I)
 
 
-# ───────────────────────── network (SSRF-guarded, size-capped) ─────────────────────────
+# ───────────────────────── network (SSRF-guarded, size-capped, time-capped) ─────────────────────────
 class Unsafe(Exception):
     pass
+
+
+class Blocked(Exception):
+    """A redirect target was refused by the caller's guard (robots.txt)."""
 
 
 class Resp(NamedTuple):
@@ -38,30 +42,81 @@ class Resp(NamedTuple):
     headers: dict
 
 
+def _public_infos(host: str, port: int):
+    """Resolve once and refuse anything that is not a public address (loopback, RFC 1918, link-local, metadata …)."""
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror as e:
+        raise Unsafe("dns") from e
+    if not ALLOW_PRIVATE:
+        for info in infos:
+            ip = ipaddress.ip_address(info[4][0].split("%")[0])
+            if ip.version == 6 and ip.ipv4_mapped:
+                ip = ip.ipv4_mapped
+            if not ip.is_global:
+                raise Unsafe("non-public address")
+    return infos
+
+
 def check_url(url: str) -> None:
     p = urlsplit(url)
     if p.scheme not in ("http", "https") or not p.hostname:
         raise Unsafe("scheme")
-    if ALLOW_PRIVATE:
-        return
-    try:
-        infos = socket.getaddrinfo(p.hostname, p.port or (443 if p.scheme == "https" else 80), proto=socket.IPPROTO_TCP)
-    except socket.gaierror as e:
-        raise Unsafe("dns") from e
-    for info in infos:
-        if not ipaddress.ip_address(info[4][0].split("%")[0]).is_global:
-            raise Unsafe("non-public address")
+    _public_infos(p.hostname, p.port or (443 if p.scheme == "https" else 80))
 
 
-class _Redirect(HTTPRedirectHandler):
-    max_redirections = 5
+def _guarded_connect(address, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, source_address=None):
+    """Replacement for socket.create_connection: connects to the *validated* address, so a DNS answer
+    that changes between the check and the connection (DNS rebinding) can never reach a private host."""
+    host, port = address
+    err = None
+    for fam, typ, proto, _, sa in _public_infos(host, port):
+        sock = None
+        try:
+            sock = socket.socket(fam, typ, proto)
+            if timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                sock.settimeout(timeout)
+            sock.connect(sa)
+            return sock
+        except OSError as e:
+            err = e
+            if sock:
+                sock.close()
+    raise err or Unsafe("no address")
+
+
+class _GuardedHTTP(http.client.HTTPConnection):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._create_connection = _guarded_connect
+
+
+class _GuardedHTTPS(http.client.HTTPSConnection):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._create_connection = _guarded_connect
+
+
+class _HTTP(HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_GuardedHTTP, req)
+
+
+class _HTTPS(HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_GuardedHTTPS, req, context=self._context)
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    """Redirects are followed by fetch() itself so the caller can check robots.txt on every hop."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        check_url(newurl)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        return None
 
 
-OPENER = build_opener(_Redirect)
+OPENER = build_opener(ProxyHandler({}), _HTTP, _HTTPS, _NoRedirect)   # env proxies ignored on purpose
+REDIRECT_CODES = (301, 302, 303, 307, 308)
+MAX_REDIRECTS = 5
 
 
 def _decode(raw: bytes, charset: str | None) -> str:
@@ -74,15 +129,38 @@ def _decode(raw: bytes, charset: str | None) -> str:
         return raw.decode("utf-8", "replace")
 
 
-def fetch(url: str, accept: str = "*/*", timeout: int = 12, max_bytes: int = MAX_BYTES, headers: dict | None = None) -> Resp:
-    check_url(url)
-    req = Request(url, headers={"User-Agent": UA, "Accept": accept, **(headers or {})})
-    try:
-        with OPENER.open(req, timeout=timeout) as r:
-            raw = r.read(max_bytes)
-            return Resp(r.status, r.geturl(), _decode(raw, r.headers.get_content_charset()), {k.lower(): v for k, v in r.headers.items()})
-    except HTTPError as e:
-        return Resp(e.code, url, "", {k.lower(): v for k, v in (e.headers or {}).items()})
+def _read_limited(resp, max_bytes: int, deadline: float) -> bytes:
+    buf = bytearray()
+    while len(buf) < max_bytes:
+        if time.monotonic() > deadline:
+            raise TimeoutError("response too slow")          # slow-loris style servers cannot stall the run
+        chunk = resp.read(min(16384, max_bytes - len(buf)))
+        if not chunk:
+            break
+        buf += chunk
+    return bytes(buf)
+
+
+def fetch(url: str, accept: str = "*/*", timeout: int = 12, max_bytes: int = MAX_BYTES, headers: dict | None = None, guard=None) -> Resp:
+    """GET with SSRF protection, size and total-time caps. `guard(url) -> bool` is consulted before every hop."""
+    cur = url
+    for _ in range(MAX_REDIRECTS + 1):
+        check_url(cur)
+        if guard is not None and not guard(cur):
+            raise Blocked(cur)
+        deadline = time.monotonic() + max(2 * timeout, 15)
+        req = Request(cur, headers={"User-Agent": UA, "Accept": accept, **(headers or {})})
+        try:
+            with OPENER.open(req, timeout=timeout) as r:
+                raw = _read_limited(r, max_bytes, deadline)
+                return Resp(r.status, cur, _decode(raw, r.headers.get_content_charset()), {k.lower(): v for k, v in r.headers.items()})
+        except HTTPError as e:
+            hdrs = {k.lower(): v for k, v in (e.headers or {}).items()}
+            if e.code in REDIRECT_CODES and hdrs.get("location"):
+                cur = urljoin(cur, hdrs["location"])
+                continue
+            return Resp(e.code, cur, "", hdrs)
+    raise Unsafe("too many redirects")
 
 
 # ───────────────────────── robots.txt (RFC 9309 matching) ─────────────────────────
@@ -377,15 +455,19 @@ def detect_lang(html_lang: str, text: str) -> str:
 
 
 def top_keywords(text: str, n: int = 8) -> list[str]:
-    words = [w for w in re.findall(r"[^\W\d_]{4,}", text.lower()) if w not in ALL_STOP]
+    words = [w for w in re.findall(r"[^\W\d_]{4,30}", text.lower()) if w not in ALL_STOP and not CJK_RE.search(w)]
     return [w for w, _ in Counter(words).most_common(n)]
 
 
-BAD_HEAD = re.compile(r"comment|reply|yorum|评论|回复|コメント|related|share|subscribe|menu|search|follow|archive|categor|tags?\b|recent|popular|leave|newsletter|navigation|contact|about|sidebar|abone|ilgili|相关|关于|搜索", re.I)
+BAD_HEAD_START = re.compile(r"^(comments?|replies|reply|respond|leave|related|share|sharing|subscribe|follow|search|menu|recent|popular|archives?|categories|category|tags?|newsletter|navigation|contact|about|sidebar|cookie|privacy|you may also|read more|more from)\b", re.I)
+BAD_HEAD_ANY = re.compile(r"yorum|abone|ilgili|评论|回复|相关|关于|搜索|コメント|関連|댓글|commentaire|kommentar|комментар|comentario|comentário|komentar|commento|reactie|تعليق", re.I)
+GENERIC_HEAD = set("introduction|intro|conclusion|conclusions|summary|overview|faq|faqs|final thoughts|tldr|tl;dr|table of contents|contents|giriş|sonuç|özet|sonuç olarak|içindekiler|sık sorulan sorular|简介|前言|总结|结论|目录|はじめに|まとめ|目次|introducción|conclusión|resumen|einleitung|fazit|zusammenfassung|résumé|introdução|conclusão|введение|заключение|вывод|서론|결론|pendahuluan|kesimpulan|introduzione|conclusione|inleiding|conclusie|مقدمة|خاتمة".split("|"))
+CJK_RE = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]")
 
 
 def good_heading(h: str) -> bool:
-    return 4 <= len(h) <= 90 and not BAD_HEAD.search(h)
+    h = h.strip()
+    return (2 if CJK_RE.search(h) else 4) <= len(h) <= 90 and not BAD_HEAD_START.search(h) and not BAD_HEAD_ANY.search(h) and re.sub(r"[\s:：.!?。]+$", "", h.lower()) not in GENERIC_HEAD
 
 
 def squash(s: str, n: int) -> str:
@@ -399,14 +481,13 @@ def inspect_page(url: str, robots: RobotsCache, fetcher=fetch) -> tuple[dict | N
     if not ok:
         return None, "robots_" + why
     try:
-        r = fetcher(url, "text/html,application/xhtml+xml;q=0.9")
+        r = fetcher(url, "text/html,application/xhtml+xml;q=0.9", guard=lambda u: robots.check(u)[0])   # robots.txt is checked on every redirect hop
+    except Blocked:
+        return None, "robots_redirect"
     except Exception:
         return None, "unreachable"
     if r.status != 200 or "html" not in r.headers.get("content-type", "text/html").lower():
         return None, "unreachable"
-    final_ok, _ = robots.check(r.url)
-    if not final_ok:
-        return None, "robots_redirect"
     s = Scan(r.url)
     try:
         s.feed(r.text); s.close()
@@ -417,6 +498,10 @@ def inspect_page(url: str, robots: RobotsCache, fetcher=fetch) -> tuple[dict | N
     native = f["wp_form"] or f["blogger"] or f["textarea"] or f["form_hint"]
     real_form = f["wp_form"] or f["textarea"] or f["blogger"]
     if not native:
+        if any(x in txt for x in CLOSED):
+            return None, "comments_closed"
+        if any(x in txt for x in LOGIN):
+            return None, "login_required"
         return None, "third_party_widget" if f["widget"] else "no_comment_form"
     if any(x in txt for x in CLOSED) and not real_form:
         return None, "comments_closed"
@@ -474,22 +559,75 @@ def brave_search(q: str, lang: str, key: str, fetcher=fetch) -> list[dict]:
     return [{"title": squash(x.get("title"), 200), "url": x.get("url", ""), "snippet": squash(re.sub(r"<[^>]+>", " ", x.get("description", "")), 300)} for x in json.loads(r.text).get("web", {}).get("results", [])]
 
 
+FEED_LINK = re.compile(r"<link\b[^>]*>", re.I)
+
+
+def discover_feed(home_html: str, base: str) -> str:
+    """Finds <link rel="alternate" type="application/rss+xml|atom+xml" href=…> on a blog's home page (custom domains, non-WordPress CMS)."""
+    for tag in FEED_LINK.findall(home_html[:200_000]):
+        if re.search(r"rel=[\"']?alternate", tag, re.I) and re.search(r"type=[\"']?application/(rss|atom)\+xml", tag, re.I):
+            m = re.search(r"href=[\"']([^\"']+)", tag, re.I)
+            if m:
+                return clean_url(urljoin(base, html.unescape(m.group(1))))
+    return ""
+
+
 def expand_seed(url: str, robots: RobotsCache, fetcher=fetch, limit: int = 5) -> list[dict]:
-    """A seed with a path is a post. A bare host is expanded through its public blog feed."""
+    """A seed with a path is a post. A bare host is expanded through its public blog feed (Blogger, WordPress, or the feed the home page advertises)."""
     p = urlsplit(url)
     if p.path not in ("", "/"):
         return [{"title": "", "url": url, "snippet": ""}]
-    feed = f"{p.scheme}://{p.netloc}" + ("/feeds/posts/default?alt=rss&max-results=%d" % limit if "blogspot." in p.netloc else "/feed/")
-    if not robots.check(feed)[0]:
-        return []
-    r = fetcher(feed, "application/rss+xml,application/atom+xml,application/xml;q=0.9")
-    return parse_feed(r.text)[:limit] if r.status == 200 else []
+    root = f"{p.scheme}://{p.netloc}"
+    feed = root + ("/feeds/posts/default?alt=rss&max-results=%d" % limit if "blogspot." in p.netloc else "/feed/")
+    accept = "application/rss+xml,application/atom+xml,application/xml;q=0.9"
+    if robots.check(feed)[0]:
+        r = fetcher(feed, accept)
+        if r.status == 200 and "<" in r.text[:2000]:
+            return parse_feed(r.text)[:limit]
+    if robots.check(root + "/")[0]:                                    # fall back to feed auto-discovery on the home page
+        home = fetcher(root + "/", "text/html,application/xhtml+xml;q=0.9")
+        alt = discover_feed(home.text, home.url) if home.status == 200 else ""
+        if alt and urlsplit(alt).netloc == p.netloc and robots.check(alt)[0]:
+            r = fetcher(alt, accept)
+            if r.status == 200:
+                return parse_feed(r.text)[:limit]
+    return []
 
 
 def read_seeds(path: Path) -> list[str]:
     if not path.is_file():
         return []
-    return [clean_url(l.split("#", 1)[0]) for l in path.read_text(encoding="utf-8").splitlines() if l.split("#", 1)[0].strip()]
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.split("#", 1)[0].strip()
+        u = clean_url(line) if line else ""
+        if u and u not in out:                       # invalid lines used to become "" entries and crash the expansion
+            out.append(u)
+    return out
+
+
+def wpcom_tag_posts(tag: str, fetcher=fetch, number: int = 20) -> list[dict]:
+    """WordPress.com's public Reader API (no key). It reports `comments_open`, which lets us skip closed posts before fetching them."""
+    r = fetcher("https://public-api.wordpress.com/rest/v1.1/read/tags/" + quote(tag, safe="") + "/posts?" + urlencode({"number": number}), "application/json")
+    if r.status != 200:
+        raise RuntimeError(f"wordpress.com http {r.status}")
+    data = json.loads(r.text)
+    out = []
+    for post in data.get("posts", []) if isinstance(data, dict) else []:
+        if isinstance(post, dict) and isinstance(post.get("URL"), str):
+            out.append({"title": squash(re.sub(r"<[^>]+>", " ", str(post.get("title", ""))), 200), "url": post["URL"],
+                        "snippet": squash(re.sub(r"<[^>]+>", " ", str(post.get("excerpt", ""))), 300), "comments_open": post.get("comments_open")})
+    return out
+
+
+def marginalia_search(q: str, key: str = "public", fetcher=fetch, count: int = 20) -> list[dict]:
+    """Marginalia Search (independent small-web index). The shared `public` key is rate limited; free keys are non-commercial (CC BY-NC-SA)."""
+    r = fetcher("https://api2.marginalia-search.com/search?" + urlencode({"query": q, "count": count}), "application/json", headers={"API-Key": key})
+    if r.status != 200:
+        raise RuntimeError(f"marginalia http {r.status}")
+    data = json.loads(r.text)
+    return [{"title": squash(x.get("title"), 200), "url": x.get("url", ""), "snippet": squash(x.get("description"), 300)}
+            for x in (data.get("results", []) if isinstance(data, dict) else []) if isinstance(x, dict)]
 
 
 # ───────────────────────── orchestration ─────────────────────────
@@ -504,56 +642,100 @@ def load_previous(path: Path | None, retention_days: int) -> dict:
     keep = {}
     for x in d.get("opportunities", []):
         try:
-            if datetime.fromisoformat(x["inspection"]["checked_at"]) >= cut:
+            # published data is re-validated, never trusted blindly (id must match the URL it claims to describe)
+            u = clean_url(x["url"])
+            if u and x["id"] == hashlib.sha256(u.encode()).hexdigest()[:16] and datetime.fromisoformat(x["inspection"]["checked_at"]) >= cut:
                 keep[x["id"]] = x
-        except (KeyError, ValueError, TypeError):
+        except (KeyError, ValueError, TypeError, AttributeError):
             continue
     return keep
 
 
 def run(cfg: dict, out: Path, previous: Path | None = None, seeds: Path | None = None, fetcher=fetch, sleep=time.sleep) -> dict:
-    t0, errors, rejected = time.time(), [], Counter()
+    t0, errors, rejected, sources = time.time(), [], Counter(), Counter()
     robots = RobotsCache(fetcher)
     excluded = [d.lower() for d in cfg.get("exclude_domains", [])]
     delay = float(cfg.get("request_delay", 1.0))
+    budget = cfg.get("time_budget_s", 600)
     cands: dict[str, dict] = {}
 
-    def add(items, lang_hint="", query=""):
+    def out_of_time() -> bool:
+        return time.time() - t0 > budget
+
+    def add(items, lang_hint="", query="", source=""):
         for it in items:
             u = clean_url(it.get("url", ""))
-            if u and not host_blocked(urlsplit(u).hostname or "", excluded) and u not in cands:
-                cands[u] = {**it, "url": u, "query": query, "lang_hint": lang_hint}
+            if not u or host_blocked(urlsplit(u).hostname or "", excluded) or u in cands:
+                continue
+            if it.get("comments_open") is False:             # the source API already says comments are closed
+                rejected["api_closed"] += 1
+                continue
+            cands[u] = {**it, "url": u, "query": query, "lang_hint": lang_hint}
+            sources[source or "other"] += 1
 
+    # 1) seeds: blogs the operator chose (most reliable, no third party involved)
     for sd in read_seeds(seeds) if seeds else []:
         try:
-            add(expand_seed(sd, robots, fetcher), query="seed")
+            add(expand_seed(sd, robots, fetcher), query="seed", source="seed")
         except Exception as e:
             errors.append({"source": "seed", "target": sd, "error": str(e)[:160]})
         sleep(delay)
 
+    langs = cfg.get("languages", [])
+    cap = cfg.get("max_candidates", 120)
+
+    # 2) WordPress.com public Reader API (keyless, official, reports comments_open)
+    if cfg.get("use_wpcom", True):
+        for block in langs:
+            for tag in block.get("wpcom_tags", []):
+                if len(cands) >= cap or out_of_time():
+                    break
+                try:
+                    add(wpcom_tag_posts(tag, fetcher, int(cfg.get("wpcom_per_tag", 20))), block["lang"], "wpcom:" + tag, "wpcom")
+                except Exception as e:
+                    errors.append({"source": "wpcom", "query": tag, "error": str(e)[:160]})
+                sleep(max(delay, 1.0))
+
+    # 3) Marginalia (optional, off by default: non-commercial licence, shared key is rate limited)
+    if cfg.get("use_marginalia", False):
+        mkey = os.environ.get("MARGINALIA_API_KEY", "") or "public"
+        for block in langs:
+            for q in block.get("queries", [])[: int(cfg.get("marginalia_max_queries", 3))]:
+                if len(cands) >= cap or out_of_time():
+                    break
+                try:
+                    add(marginalia_search(q, mkey, fetcher), block["lang"], q, "marginalia")
+                except Exception as e:
+                    errors.append({"source": "marginalia", "query": q, "error": str(e)[:160]})
+                sleep(max(delay, 2.0))
+
+    # 4) Bing RSS (unofficial: only if bing.com/robots.txt allows it) and Brave (needs a paid key since 2026)
     brave_key = os.environ.get("BRAVE_API_KEY", "")
     bing_ok = False
     if cfg.get("use_bing", True):
         bing_ok, why = robots.check("https://www.bing.com/search?format=rss&q=x")
         if not bing_ok:
             errors.append({"source": "bing", "error": f"skipped: robots.txt check for bing.com returned '{why}'"})
-    for block in (cfg.get("languages", []) if (bing_ok or brave_key) else []):
+    for block in (langs if (bing_ok or brave_key) else []):
         for q in block.get("queries", []):
-            if len(cands) >= cfg.get("max_candidates", 120) or time.time() - t0 > cfg.get("time_budget_s", 600):
+            if len(cands) >= cap or out_of_time():
                 break
             for name, fn in (("bing", lambda: bing_search(q, block["mkt"], fetcher) if bing_ok else []), ("brave", lambda: brave_search(q, block["lang"], brave_key, fetcher) if brave_key else [])):
                 try:
-                    add(fn(), block["lang"], q)
+                    add(fn(), block["lang"], q, name)
                 except Exception as e:
                     errors.append({"source": name, "query": q, "error": str(e)[:160]})
             sleep(max(delay, 1.5))
 
+    if not cands:
+        errors.append({"source": "discovery", "error": "no candidate source produced results: add blogs you may comment on to seeds.txt (the most reliable source)"})
+
     prev = load_previous(previous, cfg.get("retention_days", 21))
     todo = [c for u, c in cands.items() if hashlib.sha256(u.encode()).hexdigest()[:16] not in prev]
-    per_domain = Counter(x["domain"] for x in prev.values())
+    per_domain = Counter(x.get("domain", "") for x in prev.values())
     items, inspected = dict(prev), 0
     for c in todo:
-        if inspected >= cfg.get("max_inspect", 40) or time.time() - t0 > cfg.get("time_budget_s", 600):
+        if inspected >= cfg.get("max_inspect", 40) or out_of_time():
             break
         dom = urlsplit(c["url"]).hostname or ""
         if per_domain[dom] >= cfg.get("max_per_domain", 2):
@@ -578,13 +760,17 @@ def run(cfg: dict, out: Path, previous: Path | None = None, seeds: Path | None =
     ranked = sorted(items.values(), key=lambda x: (x["score"], x["inspection"]["checked_at"]), reverse=True)
     ranked = ranked[: cfg.get("max_total", 120)]
     data = {"version": 6, "generated_at": datetime.now(timezone.utc).isoformat(),
-            "stats": {"candidates": len(cands), "inspected": inspected, "eligible": len(ranked), "rejected": dict(rejected)},
+            "stats": {"candidates": len(cands), "inspected": inspected, "eligible": len(ranked), "rejected": dict(rejected), "sources": dict(sources)},
             "opportunities": ranked, "errors": errors[:30]}
     out.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=out.parent, suffix=".tmp")
-    with os.fdopen(fd, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, ensure_ascii=False, indent=1)
-    os.replace(tmp, out)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(data, fh, ensure_ascii=False, indent=1)
+        os.replace(tmp, out)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
     return data
 
 
@@ -595,7 +781,11 @@ def main(argv=None) -> int:
     ap.add_argument("--previous", default="")
     ap.add_argument("--seeds", default=str(ROOT / "seeds.txt"))
     a = ap.parse_args(argv)
-    cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    try:
+        cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print(f"error: cannot read config {a.config}: {e}", file=sys.stderr)
+        return 2
     prev = Path(a.previous) if a.previous else Path(a.out)
     data = run(cfg, Path(a.out), prev, Path(a.seeds))
     st = data["stats"]
