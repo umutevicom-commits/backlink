@@ -7,6 +7,9 @@ Robots.txt'e uyan, yorumu açık ve girişsiz blog yazılarını bulur; makaleni
 ## Hemen kullanım (tarama gerektirmez)
 Sayfanın üstündeki **"Kendi bağlantılarını ekle"** alanına her satıra `https://blog.example/yazi | yazıdaki gerçek bir başlık` yaz → makale dilinde taslak oluşur ve onay kuyruğuna düşer. Bu sayfalar otomatik denetlenmediği için onaylarken yorumların açık/girişsiz/politikaya uygun olduğunu kendin doğruladığını onaylarsın. "Sıradaki onaylıyı aç + kopyala" yorumu panoya alır ve kaynağı açar; yapıştırıp göndermek sende. Uygulama hiçbir siteye kendisi yorum **göndermez** (bilinçli güvenlik kararı).
 
+## ÖNEMLİ: gizli `.github` klasörü
+Web arayüzünden sürükle-bırak yükleme `.github/` klasörünü atlayabilir; eski workflow kalırsa yeni dosyalarla uyumsuz çalışır. GitHub'da *Add file → Create new file* ile dosya adına `.github/workflows/pages.yml` yaz ve `GITHUB-WORKFLOW/pages.yml` içeriğini yapıştır (ya da `git push` ile yükle). Eski workflow artık dağıtımı engellemez, yalnızca uyarı verir.
+
 ## Kurulum
 1. Repoyu GitHub'a yükle → *Settings → Pages → Source: GitHub Actions*.
 2. *Actions → Discover and deploy → Run workflow* (ilk tarama; istersen "urls" kutusuna denetlenecek blog/yazı bağlantılarını yaz). Sonra her gün 07:23 UTC'de otomatik çalışır.
