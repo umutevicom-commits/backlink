@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "23 7 * * *"   # 07:23 UTC daily (GitHub may delay scheduled runs)
   workflow_dispatch:
+    inputs:
+      urls:
+        description: "Optional: blog or post URLs to inspect in this run (one per line)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -19,22 +24,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with: { node-version: "22" }
+      - id: pages
+        uses: actions/configure-pages@v5
       - name: Unit tests
         run: |
           python -m unittest discover -s tests -p "test_*.py"
           node --test tests/client.test.mjs
       - name: Fetch previously published data (keeps results between runs)
-        run: curl -fsS --max-time 30 -o data/previous.json "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/opportunities.json" || echo "no previous data"
-      - name: Discover (never fails the deploy)
+        # base_url comes from configure-pages, so user sites (owner.github.io), project sites and custom domains all work
+        run: curl -fsS --max-time 30 -o data/previous.json "${{ steps.pages.outputs.base_url }}/data/opportunities.json" || echo "no previous data"
+      - name: Add URLs given when starting the run
+        if: github.event_name == 'workflow_dispatch' && inputs.urls != ''
+        env:
+          URLS: ${{ inputs.urls }}          # passed via env, never interpolated into the shell script
+        run: printf '\n%s\n' "$URLS" >> seeds.txt
+      - name: Discover (crawls only on schedule / manual run, never on every push)
+        id: discover
+        if: github.event_name != 'push'
         continue-on-error: true
         env:
-          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}   # optional secret; never committed or shipped to the browser
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}             # optional secrets; never committed or shipped to the browser
+          MARGINALIA_API_KEY: ${{ secrets.MARGINALIA_API_KEY }}
         run: python scripts/discover.py --previous data/previous.json
+      - name: Keep previous data when discovery did not run or failed
+        if: always()
+        run: |
+          if [ "${{ steps.discover.outcome }}" != "success" ] && python -c "import json,sys;d=json.load(open('data/previous.json'));sys.exit(0 if d.get('version')==6 else 1)" 2>/dev/null; then
+            cp data/previous.json data/opportunities.json && echo "restored previous data"
+          fi
       - name: Validate
         run: python scripts/validate.py
       - name: Assemble site
@@ -42,8 +64,7 @@ jobs:
           mkdir _site
           cp -r index.html config.json assets data .nojekyll _site/
           rm -f _site/data/previous.json
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with: { path: _site }
 
   deploy:
