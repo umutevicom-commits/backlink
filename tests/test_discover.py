@@ -216,6 +216,13 @@ class Sources(unittest.TestCase):
             data = D.run(cfg, Path(d) / "o.json", None, None, fetcher=fake, sleep=lambda s: None)
             self.assertEqual(data["stats"]["candidates"], 1); self.assertEqual(data["stats"]["rejected"]["api_closed"], 1)
             self.assertEqual(data["stats"]["sources"], {"wpcom": 1})
+    def test_wpcom_400_retries_with_ascii_slug(self):
+        calls = []
+        def fake(url, *a, **k):
+            calls.append(url); return D.Resp(400 if "tasar%C4%B1m" in url else 200, url, json.dumps({"posts": []}), {})
+        D.wpcom_tag_posts("web-tasarım", fake)
+        self.assertEqual(len(calls), 2); self.assertIn("web-tasarim", calls[1])
+        self.assertEqual(D.ascii_slug("diseño-web"), "diseno-web")
     def test_marginalia_parse(self):
         seen = {}
         def fake(url, accept="", timeout=0, max_bytes=0, headers=None, **k):
