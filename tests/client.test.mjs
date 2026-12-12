@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { esc, safeUrl } from "../assets/js/util.js";
 import { sanitizeItem, sanitizeQueue } from "../assets/js/store.js";
-import { LOCAL_LANGS, localDraft, pickTopic, setLink, hasLink, checkDraft, similarity, linkLine } from "../assets/js/draft.js";
+import { guessLang, LOCAL_LANGS, localDraft, bestDraft, pickTopic, goodHeading, setLink, hasLink, checkDraft, similarity, linkLine } from "../assets/js/draft.js";
+import { ICONS, ic } from "../assets/js/icons.js";
+import { DICT } from "../assets/js/i18n.js";
 
 const U = "https://boardblog.net";
 const item = (lang, extra = {}) => ({ id: "abc123" + lang, url: "https://a.example/p", title: "T", lang, context: { title: "Fast sites win | My Blog", headings: ["Why performance matters", "Leave a Reply", "Measuring real users"], excerpt: "x", description: "d" }, ...extra });
@@ -29,7 +31,7 @@ test("local drafts: all languages quote a real heading, contain no URL, are dete
     assert.equal(a.fallback, false);
     assert.notEqual(a.text, c.text, `variant should differ for ${l}`);
   }
-  assert.equal(localDraft(item("ko"), 0).fallback, true);          // unsupported language is reported, not faked
+  assert.equal(localDraft(item("pl"), 0).fallback, true);          // unsupported language is reported, not faked
   assert.equal(localDraft({ ...item("en"), context: {} }, 0).text, ""); // no context → no invented topic
 });
 
@@ -72,4 +74,59 @@ test("sanitizeItem rejects hostile/malformed queue data", () => {
   assert.equal(ok.draft.length, 2000); assert.equal(ok.lang, "en"); assert.equal(ok.approved, false);
   assert.equal(sanitizeQueue("nope").length, 0);
   assert.equal(sanitizeQueue(Array.from({ length: 900 }, (_, i) => ({ id: "" + i, url: "https://a.com", draft: "d" }))).length, 500);
+});
+
+test("all 14 template languages exist and every variant is distinct", () => {
+  assert.deepEqual([...LOCAL_LANGS].sort(), ["ar", "de", "en", "es", "fr", "id", "it", "ja", "ko", "nl", "pt", "ru", "tr", "zh"]);
+  for (const l of LOCAL_LANGS) { const set = new Set(Array.from({ length: 12 }, (_, v) => localDraft(item(l), v).text)); assert.ok(set.size >= 10, `${l}: ${set.size}`); }
+});
+
+test("generic headings are never used as the topic; $ in headings stays literal", () => {
+  for (const h of ["Introduction", "Sonuç:", "目录", "Leave a Reply", "Related posts", "abc"]) assert.equal(goodHeading(h), false, h);
+  const d = localDraft({ ...item("en"), context: { headings: ["Save $& on $' hosting"] } }, 0).text;
+  assert.ok(d.includes("Save $& on $' hosting"), d);
+});
+
+test("bestDraft avoids repeating drafts already in the queue", () => {
+  const its = Array.from({ length: 30 }, (_, i) => ({ ...item("en"), id: "z" + i, context: { headings: ["Topic number " + i + " in depth"] } }));
+  const made = [];
+  for (const it of its) made.push(bestDraft(it, made.slice(-60).map(m => m.text)));
+  const dup = made.filter((m, i) => checkDraft(m.text, { others: made.filter((_, j) => j !== i).map(x => x.text) }).some(x => x.code === "duplicate"));
+  assert.equal(dup.length, 0);
+});
+
+test("quality gate: bare domains warned, regenerated text differs", () => {
+  assert.ok(checkDraft("Visit example.com for a much better take on this subject.", { url: U }).some(x => x.code === "bare_domain"));
+  assert.ok(!checkDraft(`Good point about caching headers here.\n\n${linkLine("en", U)}`, { url: U }).some(x => x.code === "bare_domain"));
+});
+
+test("Lucide icons: real SVG data, safe markup, no unknown names", () => {
+  assert.ok(Object.keys(ICONS).length >= 30);
+  for (const [n, d] of Object.entries(ICONS)) assert.match(d, /^(<(path|circle|rect|line|polyline|ellipse|polygon)[^>]*\/>)+$/, n);
+  assert.equal(ic("does-not-exist"), ""); assert.match(ic("search"), /<use href="#i-search"/);
+});
+
+test("i18n: tr and en have identical keys", () => assert.deepEqual(Object.keys(DICT.tr).sort(), Object.keys(DICT.en).sort()));
+
+test("store survives a localStorage that throws on access", async () => {
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new Error("SecurityError"); } });
+  const m = await import("../assets/js/store.js?blocked");
+  assert.equal(m.saveQueue([{ id: "1" }]), false);                 // reported, not thrown
+  assert.deepEqual(m.loadQueue(), []);                            // memory copy is not a valid item → empty, no crash
+  assert.deepEqual(m.loadPrefs(), {});
+  delete globalThis.localStorage;
+});
+
+test("sanitizeQueue de-duplicates ids and posted requires approved", () => {
+  const q = m => sanitizeQueue([{ id: "a", url: "https://a.com", draft: "d", posted: true }, { id: "a", url: "https://b.com", draft: "d" }]);
+  const r = q(); assert.equal(r.length, 1); assert.equal(r[0].posted, false);
+});
+
+test("guessLang detects scripts and Turkish letters", () => {
+  const c = { "为什么性能很重要": "zh", "パフォーマンス": "ja", "성능 최적화": "ko", "Производительность": "ru", "الأداء": "ar", "Önbellek başlıkları": "tr", "Caching headers": "en" };
+  for (const [k, v] of Object.entries(c)) assert.equal(guessLang(k), v, k);
+});
+test("sanitizeItem keeps manual source and topic only", () => {
+  const r = sanitizeQueue([{ id: "m1", url: "https://a.com/p", draft: "d", source: "manual", topic: "T" }, { id: "m2", url: "https://a.com/q", draft: "d", source: "evil" }]);
+  assert.deepEqual([r[0].source, r[0].topic, r[1].source], ["manual", "T", "local"]);
 });

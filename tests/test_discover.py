@@ -1,4 +1,5 @@
-import json, sys, tempfile, threading, unittest
+import json, sys, tempfile, threading, time, unittest
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -33,7 +34,7 @@ PAGES = {
     "/widget": page(form="disqus"), "/captcha": page(extra='<script src="https://www.google.com/recaptcha/api.js"></script>'),
     "/nolinks": page(extra="<p>Please note: comments containing links will be removed.</p>"),
     "/thin": '<html lang="en"><body><p>short</p><form action="/wp-comments-post.php"><textarea name="comment"></textarea></form></body></html>',
-    "/private/post": page(),
+    "/private/post": page(), "/private/public": page(),
     "/feed/": '<?xml version="1.0"?><rss><channel><item><title>A</title><link>http://127.0.0.1:%PORT%/wp?utm_source=x</link></item></channel></rss>',
 }
 ROBOTS = "User-agent: *\nDisallow: /private/\nAllow: /private/public\n"
@@ -131,7 +132,7 @@ class Inspect(Base):
         self.assertEqual(self.insp("/tr")[0]["lang"], "tr"); self.assertEqual(self.insp("/zh")[0]["lang"], "zh")
     def test_blogger(self): self.assertEqual(self.insp("/blogger")[0]["platform"], "blogger")
     def test_rejections(self):
-        for path, reason in {"/closed": "no_comment_form", "/login": "no_comment_form", "/widget": "third_party_widget",
+        for path, reason in {"/closed": "comments_closed", "/login": "login_required", "/widget": "third_party_widget",
                              "/thin": "thin_content", "/private/post": "robots_disallowed", "/missing": "unreachable"}.items():
             it, why = self.insp(path); self.assertIsNone(it, path); self.assertEqual(why, reason, path)
     def test_captcha_flagged_not_bypassed(self): self.assertTrue(self.insp("/captcha")[0]["inspection"]["captcha"])
@@ -163,6 +164,79 @@ class Feed(unittest.TestCase):
     def test_rss_and_atom(self):
         self.assertEqual(D.parse_feed("<rss><channel><item><title>T</title><link>http://a/</link><description>&lt;b&gt;x&lt;/b&gt; &amp;</description></item></channel></rss>")[0]["snippet"], "x &")
         self.assertEqual(D.parse_feed('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>T</title><link rel="alternate" href="http://b/"/></entry></feed>')[0]["url"], "http://b/")
+
+
+class Hardening(Base):
+    def test_robots_checked_on_every_redirect_hop(self):
+        hits = []
+        orig = H.do_GET
+        def do_GET(h):
+            hits.append(h.path)
+            if h.path.startswith("/hop"):
+                h.send_response(302); h.send_header("Location", "/private/post"); h.end_headers(); return
+            orig(h)
+        H.do_GET = do_GET
+        try:
+            it, why = self.insp("/hop")
+        finally:
+            H.do_GET = orig
+        self.assertIsNone(it); self.assertEqual(why, "robots_redirect")
+        self.assertNotIn("/private/post", hits)          # the disallowed target was never requested
+
+    def test_private_addresses_refused_at_connect_time(self):
+        D.ALLOW_PRIVATE = False
+        try:
+            with self.assertRaises(D.Unsafe): D._guarded_connect(("127.0.0.1", self.srv.server_port))
+            with self.assertRaises(D.Unsafe): D._guarded_connect(("::ffff:127.0.0.1", 80))
+        finally: D.ALLOW_PRIVATE = True
+
+    def test_slow_response_is_cut_off(self):
+        class Slow:
+            def read(self, n): time.sleep(0.05); return b"x"
+        with self.assertRaises(TimeoutError): D._read_limited(Slow(), 10**6, time.monotonic() + 0.2)
+        self.assertEqual(len(D._read_limited(type("R", (), {"read": lambda s, n: b""})(), 10, time.monotonic() + 5)), 0)
+
+
+class Sources(unittest.TestCase):
+    def test_read_seeds_ignores_garbage(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "s.txt"; f.write_text("# c\n\nnot a url\nhttps://a.example/ # x\nhttps://a.example/\njavascript:alert(1)\n")
+            self.assertEqual(D.read_seeds(f), ["https://a.example/"])
+    def test_discover_feed(self):
+        h = '<head><link rel="alternate" type="application/rss+xml" href="/rss.xml"></head>'
+        self.assertEqual(D.discover_feed(h, "https://b.example/"), "https://b.example/rss.xml")
+        self.assertEqual(D.discover_feed("<head></head>", "https://b.example/"), "")
+    def test_wpcom_parse_and_closed_posts_skipped(self):
+        body = json.dumps({"posts": [{"URL": "http://127.0.0.1:1/a", "title": "<b>A</b>", "excerpt": "<p>x</p>", "comments_open": True}, {"URL": "http://127.0.0.1:1/b", "comments_open": False}, "junk"]})
+        fake = lambda url, *a, **k: D.Resp(200, url, body, {})
+        got = D.wpcom_tag_posts("web-tasarım", fake)
+        self.assertEqual([g["title"] for g in got], ["A", ""])
+        with tempfile.TemporaryDirectory() as d:
+            cfg = {"languages": [{"lang": "tr", "mkt": "tr-TR", "wpcom_tags": ["x"], "queries": []}], "use_bing": False, "request_delay": 0, "max_inspect": 0}
+            data = D.run(cfg, Path(d) / "o.json", None, None, fetcher=fake, sleep=lambda s: None)
+            self.assertEqual(data["stats"]["candidates"], 1); self.assertEqual(data["stats"]["rejected"]["api_closed"], 1)
+            self.assertEqual(data["stats"]["sources"], {"wpcom": 1})
+    def test_marginalia_parse(self):
+        seen = {}
+        def fake(url, accept="", timeout=0, max_bytes=0, headers=None, **k):
+            seen.update(headers or {}); return D.Resp(200, url, json.dumps({"results": [{"url": "https://s.example/p", "title": "T", "description": "d"}, 5]}), {})
+        self.assertEqual(D.marginalia_search("q", "public", fake)[0]["url"], "https://s.example/p"); self.assertEqual(seen["API-Key"], "public")
+    def test_failing_sources_report_why_and_keep_previous(self):
+        def boom(*a, **k): raise OSError("net down")
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d); cfg = {"languages": [{"lang": "en", "mkt": "en-US", "wpcom_tags": ["x"], "queries": []}], "use_bing": False, "request_delay": 0}
+            data = D.run(cfg, d / "o.json", None, None, fetcher=boom, sleep=lambda s: None)
+            self.assertTrue(any(e["source"] == "wpcom" for e in data["errors"])); self.assertTrue(any(e["source"] == "discovery" for e in data["errors"]))
+    def test_previous_data_is_revalidated(self):
+        good = "https://a.example/p"; gid = __import__("hashlib").sha256(good.encode()).hexdigest()[:16]
+        now = datetime.now(timezone.utc).isoformat()
+        mk = lambda i, u: {"id": i, "url": u, "domain": "a.example", "inspection": {"checked_at": now}}
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "p.json"; f.write_text(json.dumps({"version": 6, "opportunities": [mk(gid, good), mk("deadbeef", good), mk(gid, "javascript:x"), {"id": 1}]}))
+            self.assertEqual(list(D.load_previous(f, 21)), [gid])
+    def test_heading_filter(self):
+        for bad in ("Leave a Reply", "Introduction", "Sonuç:", "目录", "Related posts"): self.assertFalse(D.good_heading(bad), bad)
+        for ok in ("Why performance matters", "为什么性能很重要"): self.assertTrue(D.good_heading(ok), ok)
 
 
 if __name__ == "__main__":
