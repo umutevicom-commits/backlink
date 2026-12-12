@@ -103,8 +103,7 @@ function makeDraft(row, start = 0, skipId = row.id, avoid = []) {
 }
 function reportError(e) { toast(e.code === "no_topic" ? t("t_notopic") : t("t_err", { m: e.message })); }
 function newItem(row, d) {
-  const lk = prefs.autoLink && row.inspection.link_policy !== "restricted";
-  return { id: row.id, url: row.url, title: row.title, lang: row.lang, topic: d.topic, draft: lk ? setLink(d.text, true, row.lang, S.target) : d.text, approved: false, posted: false, linkPolicy: row.inspection.link_policy, source: row.manual ? "manual" : "local", variant: d.variant + 1, created: new Date().toISOString() };
+  return { id: row.id, url: row.url, title: row.title, lang: row.lang, topic: d.topic, draft: d.text, approved: false, posted: false, linkPolicy: row.inspection.link_policy, source: row.manual ? "manual" : "local", variant: d.variant + 1, created: new Date().toISOString() };
 }
 async function draftFor(ids, { confirm }) {
   const rows = ids.map(byId).filter(r => r && !inQueue(r.id)).slice(0, BATCH_MAX);
@@ -207,19 +206,6 @@ $("queueList").addEventListener("input", e => {
   q.draft = e.target.value; q.approved = q.posted = false;          // editing invalidates a previous approval
   syncCard(q); persistSoon();
 });
-/* one switch for every draft; sites that forbid links are skipped. Changing a draft resets its approval, so you re-check it. */
-function setLinkAll(on) {
-  let n = 0, skipped = 0;
-  for (const q of S.queue) {
-    if (q.linkPolicy === "restricted") { if (on) skipped++; continue; }
-    if (hasLink(q.draft, S.target) === on) continue;
-    q.draft = setLink(q.draft, on, q.lang, S.target); q.approved = q.posted = false; n++;
-  }
-  persist(); renderQueue();
-  toast(t(on ? "t_linked" : "t_unlinked", { n }) + (skipped ? " " + t("t_link_skip", { n: skipped }) : ""));
-}
-$("linkAll").onchange = e => { prefs.autoLink = e.target.checked; savePrefs(prefs); setLinkAll(e.target.checked); };
-$("linkAll").checked = !!prefs.autoLink;
 $("queueList").addEventListener("change", e => {
   const d = e.target.dataset;
   if (d.qsel) e.target.checked ? S.qsel.add(d.qsel) : S.qsel.delete(d.qsel);
