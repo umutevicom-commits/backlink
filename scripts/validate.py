@@ -57,8 +57,13 @@ if shutil.which("node"):
     check(not (used - have), f"icons: unknown Lucide icons {used - have}")
 check(not re.search(r"\bstyle=", js), "main.js: inline style attributes are blocked by the CSP")
 wf = (R / ".github/workflows/pages.yml").read_text(encoding="utf-8")
-check("github.io/${{" not in wf and "base_url" in wf, "workflow: previous-data URL must come from configure-pages base_url")
+# The workflow lives in the hidden .github folder, which drag-and-drop uploads often skip: an outdated copy must warn, never block the deploy.
+if "github.io/" in wf and "base_url" not in wf:
+    print("WARN: .github/workflows/pages.yml is outdated (hard-coded Pages URL). Replace it with GITHUB-WORKFLOW/pages.yml.")
 check("contents: write" not in wf, "workflow: contents must stay read-only")
+copy = R / "GITHUB-WORKFLOW/pages.yml"
+if copy.exists() and "base_url" in wf:
+    check(copy.read_text(encoding="utf-8") == wf, "GITHUB-WORKFLOW/pages.yml differs from .github/workflows/pages.yml")
 
 # 5. secrets / dangerous patterns anywhere in shipped files
 for f in list(R.glob("assets/**/*")) + [R / "index.html", R / "config.json"] + list(R.glob("data/*.json")):

@@ -606,9 +606,19 @@ def read_seeds(path: Path) -> list[str]:
     return out
 
 
+def ascii_slug(tag: str) -> str:
+    import unicodedata
+    t = unicodedata.normalize("NFKD", tag.replace("ı", "i").replace("İ", "I").replace("ß", "ss").replace("ø", "o").replace("đ", "d").replace("ł", "l"))
+    return "".join(c for c in t if not unicodedata.combining(c)).lower()
+
+
 def wpcom_tag_posts(tag: str, fetcher=fetch, number: int = 20) -> list[dict]:
     """WordPress.com's public Reader API (no key). It reports `comments_open`, which lets us skip closed posts before fetching them."""
-    r = fetcher("https://public-api.wordpress.com/rest/v1.1/read/tags/" + quote(tag, safe="") + "/posts?" + urlencode({"number": number}), "application/json")
+    def get(slug: str):
+        return fetcher("https://public-api.wordpress.com/rest/v1.1/read/tags/" + quote(slug, safe="") + "/posts?" + urlencode({"number": number}), "application/json")
+    r = get(tag)
+    if r.status == 400 and ascii_slug(tag) != tag:      # WordPress.com slugs are accent-free ("web-tasarım" → "web-tasarim"); seen as HTTP 400 in production logs
+        r = get(ascii_slug(tag))
     if r.status != 200:
         raise RuntimeError(f"wordpress.com http {r.status}")
     data = json.loads(r.text)
