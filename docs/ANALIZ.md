@@ -35,3 +35,13 @@ Tek satırlık minify kaynak → okunabilir ES modülleri; cache-buster yerine `
 
 ## Kasıtlı olarak yapılmayanlar
 Otomatik gönderim, CAPTCHA/spam filtresi aşma, giriş gerektiren sayfalar, Disqus/Facebook eklentileri.
+
+## V6 → V6.1 (bu tur) – bulunan ve giderilenler
+- **Yüksek:** DNS-rebinding/SSRF (kontrol ile bağlantı arasında çözümleme değişebiliyordu) → bağlantı doğrulanmış IP'ye sabitlendi; ortam proxy'leri yok sayılıyor.
+- **Yüksek:** Yönlendirmelerde robots.txt yalnızca istek *sonrasında* kontrol ediliyordu → her atlamadan önce kontrol, yasaklı hedef hiç istenmiyor.
+- **Yüksek:** Keşif çökerse yayındaki eski veri boş şablonla eziliyordu; push'larda her seferinde tam tarama yapılıyordu; `owner.github.io` depolarında "önceki veri" URL'si 404'tü → workflow yeniden yazıldı (`configure-pages` base_url, push'ta tarama yok, hata halinde önceki veri geri yüklenir).
+- **Orta:** `seeds.txt`'deki geçersiz satır `""` girdisine dönüp genişletmeyi bozuyordu; yavaş sunucular (slow-loris) toplam süreyi tüketebiliyordu; yayınlanmış veri doğrulanmadan yeniden kullanılıyordu.
+- **Orta:** `localStorage` erişimi hata verince tüm uygulama açılmıyordu; "Sıradaki onaylıyı aç" yeni sekme odağı alınca panoya yazamıyor, aynı siteyi tekrar tekrar açıyordu.
+- **Orta:** Başlıktaki `$&`/`$'` şablon metnini bozuyordu; 4×4 şablon çok tekrar üretiyordu (testte 46 taslağın 15'i yinelenen sayıldı) → 6–8×6–8 şablon + kuyruğa en az benzeyen varyant seçimi (46/46 onaylanabilir).
+- **Düşük/UX/a11y:** boş toast'ın görünen çizgisi, `aria-live` ile tüm listenin okunması, atlama bağlantısı hedefi, kart düğmelerinin bağlamsızlığı (aria-describedby), RTL için `dir=auto`, sınırsız kuyruk DOM'u (sayfalama), her tuşta yeniden çizim (debounce), kart başına O(n²) benzerlik hesabı (önbellek), kullanılmayan kod.
+- Eski "yapay zekâ modunu dene" metinleri (özellik yok) kaldırıldı; kapalı/giriş gerekli nedenleri doğru raporlanıyor; tarama özeti ve hata nedenleri arayüzde gösteriliyor.
